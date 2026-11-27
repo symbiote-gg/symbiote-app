@@ -104,19 +104,19 @@ export function HeroPanel({ hero, hideHeader }: HeroPanelProps) {
                 <Typography as="span" size="sm" variant="tertiary" mono noWrap>
                     {t("heroes.gamesCount", { count: hero.games })}
                 </Typography>
-                <span className={styles.pool}>
-                    {thin && (
+                {thin && (
+                    <span className={styles.pool}>
                         <TriangleAlert
                             className={styles.poolIcon}
                             aria-hidden
                         />
-                    )}
-                    <Typography as="span" size="sm" variant="tertiary">
-                        {t(thin ? "heroes.smallPool" : "heroes.pool", {
-                            count: hero.heroSamples,
-                        })}
-                    </Typography>
-                </span>
+                        <Typography as="span" size="sm" variant="tertiary">
+                            {t("heroes.smallPool", {
+                                count: hero.heroSamples,
+                            })}
+                        </Typography>
+                    </span>
+                )}
             </div>
         </div>
     );
