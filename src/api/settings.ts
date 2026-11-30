@@ -27,6 +27,7 @@ export type DatabaseStats = {
 
 export type ReplaysFolderStats = {
     path: string | null;
+    watching: boolean;
     replays: number;
     lastImport: string | null;
     oldestGame: string | null;
@@ -45,5 +46,9 @@ export const getDatabaseStats = () =>
 
 export const getReplaysFolder = () =>
     invoke<ReplaysFolderStats>("get_replays_folder");
+
+/** Resolves to `null` if the user cancels the folder picker. */
+export const changeReplaysFolder = () =>
+    invoke<ReplaysFolderStats | null>("change_replays_folder");
 
 export const openReplaysFolder = () => invoke<void>("open_replays_folder");

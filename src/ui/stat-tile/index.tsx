@@ -10,12 +10,16 @@ import styles from "./styles.module.css";
 
 export type StatTileVariant = "row" | "panel";
 
+export type StatTileSize = "md" | "sm";
+
 export interface StatTileProps {
     label: string;
     value: ReactNode;
     /** `tone` takes the value colour from `--tone`. */
     accent?: "mvp" | "loss" | "tone";
     variant?: StatTileVariant;
+    /** `sm` shrinks the panel value, for tiles without a detail line in narrow cards. */
+    size?: StatTileSize;
     icon?: LucideIcon | ComponentType<SVGProps<SVGSVGElement>>;
     iconSize?: "md" | "lg";
     detail?: ReactNode;
@@ -31,6 +35,7 @@ export function StatTile({
     value,
     accent,
     variant = "row",
+    size = "md",
     icon: Icon,
     iconSize = "md",
     detail,
@@ -109,6 +114,7 @@ export function StatTile({
                 className,
                 styles.root,
                 styles[variant],
+                size === "sm" && styles.sm,
                 split && styles.split,
             )}
             style={style}

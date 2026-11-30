@@ -35,7 +35,7 @@ export const INGEST_REFRESH: Record<QueryFamily, IngestRefresh> = {
     // New games shift the hero baselines the standouts are judged against.
     standouts: "eachBatch",
     settings: "never",
-    replaysFolder: "never",
+    replaysFolder: "throttled",
     retentionPreviews: "never",
     licenses: "never",
     // Each roll is its own key, so a refetch would only swap the build on show.

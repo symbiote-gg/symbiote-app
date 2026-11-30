@@ -1,19 +1,30 @@
 import { useQuery } from "@tanstack/react-query";
-import { Folder, FolderSync } from "lucide-react";
+import {
+    CalendarDays,
+    Clapperboard,
+    Clock,
+    ExternalLink,
+    Folder,
+    FolderSync,
+    Pencil,
+} from "lucide-react";
 import { useFormatter, useTranslations } from "use-intl";
 
 import { replaysFolderQuery } from "@/api/queries";
+import { useChangeReplaysFolder } from "@/hooks/useChangeReplaysFolder";
 import { useOpenReplaysFolder } from "@/hooks/useOpenReplaysFolder";
 import {
     Button,
     Card,
     CardHeader,
+    Chip,
     ErrorMessage,
-    Eyebrow,
+    StatTile,
+    Tooltip,
     Typography,
-    rolling,
 } from "@/ui";
 import { usePlayedAt } from "@/utils/dates";
+import { FolderPath } from "./folder-path";
 
 import styles from "./styles.module.css";
 
@@ -23,25 +34,20 @@ export function ReplaysFolderCard() {
     const playedAt = usePlayedAt();
     const { data: folder, error } = useQuery(replaysFolderQuery);
     const open = useOpenReplaysFolder();
+    const change = useChangeReplaysFolder();
 
     const onOpen = () => open.mutate();
+    const onChange = () => change.mutate();
 
-    const stats = folder && [
-        { label: t("replays"), value: format.number(folder.replays) },
-        {
-            label: t("lastImport"),
-            value: folder.lastImport ? playedAt(folder.lastImport) : "-",
-        },
-        {
-            label: t("oldestGame"),
-            value: folder.oldestGame
-                ? format.dateTime(new Date(folder.oldestGame), {
-                      month: "short",
-                      year: "numeric",
-                  })
-                : "-",
-        },
-    ];
+    const status = folder && (
+        <Chip
+            size="sm"
+            tone={folder.watching ? "win" : "warn"}
+            leading={<span className={styles.dot} />}
+        >
+            {folder.watching ? t("watching") : t("notWatching")}
+        </Chip>
+    );
 
     return (
         <Card className={styles.root}>
@@ -50,57 +56,88 @@ export function ReplaysFolderCard() {
                 icon={FolderSync}
                 title={t("title")}
                 subtitle={t("subtitle")}
+                action={status}
             />
             <div className={styles.body}>
                 {error && <ErrorMessage error={error} />}
                 {folder && (
-                    <div className={styles.path}>
+                    <div className={styles.folder}>
                         <Folder className={styles.icon} />
                         {folder.path ? (
                             <>
-                                <Typography
-                                    mono
-                                    truncate
-                                    title={folder.path}
-                                    className={styles.pathText}
-                                >
-                                    {folder.path}
-                                </Typography>
-                                <Button
-                                    variant="secondary"
-                                    size="sm"
-                                    disabled={open.isPending}
-                                    onClick={onOpen}
-                                >
-                                    {t("open")}
-                                </Button>
+                                <FolderPath path={folder.path} />
+                                <Tooltip content={t("open")}>
+                                    <Button
+                                        variant="ghost"
+                                        size="iconSm"
+                                        aria-label={t("open")}
+                                        disabled={open.isPending}
+                                        onClick={onOpen}
+                                    >
+                                        <ExternalLink />
+                                    </Button>
+                                </Tooltip>
                             </>
                         ) : (
                             <Typography
                                 variant="tertiary"
-                                className={styles.pathText}
+                                className={styles.notFound}
                             >
                                 {t("notFound")}
                             </Typography>
                         )}
+                        <Button
+                            variant="secondary"
+                            size="sm"
+                            disabled={change.isPending}
+                            onClick={onChange}
+                        >
+                            <Pencil />
+                            {folder.path ? t("change") : t("choose")}
+                        </Button>
                     </div>
                 )}
                 {open.error && <ErrorMessage error={open.error} />}
-                {stats && (
-                    <dl className={styles.stats}>
-                        {stats.map(({ label, value }) => (
-                            <div key={label} className={styles.stat}>
-                                <dt>
-                                    <Eyebrow>{label}</Eyebrow>
-                                </dt>
-                                <dd>
-                                    <Typography size="lg">
-                                        {rolling(value)}
-                                    </Typography>
-                                </dd>
-                            </div>
-                        ))}
-                    </dl>
+                {change.error && <ErrorMessage error={change.error} />}
+                {folder && (
+                    <div className={styles.tiles}>
+                        <StatTile
+                            variant="panel"
+                            size="sm"
+                            icon={Clapperboard}
+                            label={t("replays")}
+                            value={format.number(folder.replays)}
+                        />
+                        <StatTile
+                            variant="panel"
+                            size="sm"
+                            icon={Clock}
+                            label={t("lastImport")}
+                            value={
+                                folder.lastImport
+                                    ? playedAt(folder.lastImport)
+                                    : "-"
+                            }
+                        />
+                        <StatTile
+                            variant="panel"
+                            size="sm"
+                            icon={CalendarDays}
+                            label={t("oldestGame")}
+                            value={
+                                folder.oldestGame
+                                    ? format.dateTime(
+                                          new Date(folder.oldestGame),
+                                          {
+                                              day: "numeric",
+                                              month: "short",
+                                              year: "numeric",
+                                          },
+                                      )
+                                    : "-"
+                            }
+                        />
+                    </div>
                 )}
             </div>
         </Card>

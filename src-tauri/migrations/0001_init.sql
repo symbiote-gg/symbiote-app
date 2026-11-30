@@ -252,6 +252,7 @@ CREATE TABLE "seeds" (
 CREATE TABLE "settings" (
 	"id" INTEGER NOT NULL CHECK ("id" = 1),
 	"event_retention_years" INTEGER CHECK ("event_retention_years" IN (1, 2, 5)),
+	"replays_folder" TEXT,
 	PRIMARY KEY("id")
 ) STRICT;
 

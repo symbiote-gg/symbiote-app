@@ -8,14 +8,13 @@ use tokio::sync::mpsc::UnboundedSender;
 
 use super::{has_replay_extension, FoundReplay, Source};
 
+pub(super) type FolderWatcher = Debouncer<RecommendedWatcher, RecommendedCache>;
+
 /// Watches `dir` recursively and queues each created or modified replay to `tx` as new.
 ///
 /// The watch stops when the returned debouncer is dropped, so the caller must keep it
 /// alive. Returns `None`, after logging the error, if the watcher can't be set up.
-pub(super) fn watch(
-    dir: &Path,
-    tx: UnboundedSender<FoundReplay>,
-) -> Option<Debouncer<RecommendedWatcher, RecommendedCache>> {
+pub(super) fn watch(dir: &Path, tx: UnboundedSender<FoundReplay>) -> Option<FolderWatcher> {
     // Debounce so a replay still being written by the game is only picked up once it settles.
     let debouncer = new_debouncer(
         Duration::from_secs(2),

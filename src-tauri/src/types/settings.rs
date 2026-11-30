@@ -1,14 +1,18 @@
 use std::path::PathBuf;
+use std::sync::RwLock;
 
 use chrono::{DateTime, Utc};
 use serde::Serialize;
 use sqlx::FromRow;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, FromRow)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, FromRow)]
 #[serde(rename_all = "camelCase")]
 pub struct Settings {
     /// How many years a replay's events are kept after it was played, or forever if `None`.
     pub event_retention_years: Option<u32>,
+    /// Sent to the frontend as [`ReplaysFolderStats`] instead, with the folder in use.
+    #[serde(skip)]
+    pub replays_folder: Option<String>,
 }
 
 /// What changing the event retention would do to the stored replays.
@@ -40,9 +44,23 @@ pub struct DatabaseStats {
     pub games_with_events: i64,
 }
 
-/// The folder the ingester watches for replays, if one was found.
+/// The folder the ingester watches for replays, if one was found or picked.
 #[derive(Debug)]
-pub struct ReplaysFolder(pub Option<PathBuf>);
+pub struct ReplaysFolder(RwLock<Option<PathBuf>>);
+
+impl ReplaysFolder {
+    pub fn new(dir: Option<PathBuf>) -> Self {
+        Self(RwLock::new(dir))
+    }
+
+    pub fn get(&self) -> Option<PathBuf> {
+        self.0.read().unwrap_or_else(|e| e.into_inner()).clone()
+    }
+
+    pub fn set(&self, dir: PathBuf) {
+        *self.0.write().unwrap_or_else(|e| e.into_inner()) = Some(dir);
+    }
+}
 
 /// When the app was opened: games ended since are this session's.
 #[derive(Debug, Clone, Copy)]
@@ -52,6 +70,7 @@ pub struct SessionStart(pub DateTime<Utc>);
 #[serde(rename_all = "camelCase")]
 pub struct ReplaysFolderStats {
     pub path: Option<String>,
+    pub watching: bool,
     pub replays: i64,
     pub last_import: Option<DateTime<Utc>>,
     pub oldest_game: Option<DateTime<Utc>>,

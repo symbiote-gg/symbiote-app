@@ -890,7 +890,11 @@
         "replaysFolder": {
             "title": "Replays folder",
             "subtitle": "SymbioteGG watches this folder and imports new games as soon as the match ends.",
-            "open": "Open",
+            "open": "Open in file manager",
+            "change": "Change",
+            "choose": "Choose folder",
+            "watching": "Watching",
+            "notWatching": "Not watching",
             "notFound": "Couldn't find the Heroes of the Storm replays folder.",
             "replays": "Replays found",
             "lastImport": "Last import",

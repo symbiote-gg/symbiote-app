@@ -6,8 +6,8 @@ use commands::replays::{
     count_replays, get_replay, get_standouts, list_replays, mark_replay_as_seen, watch_replay,
 };
 use commands::settings::{
-    get_database_stats, get_replays_folder, get_settings, open_replays_folder,
-    preview_event_retention, set_event_retention,
+    change_replays_folder, get_database_stats, get_replays_folder, get_settings,
+    open_replays_folder, preview_event_retention, set_event_retention,
 };
 use commands::stats::{
     get_most_played_heroes, get_party_sizes, get_played_maps, get_played_modes, get_profile_bests,
@@ -36,12 +36,20 @@ mod types;
 
 const ACCOUNTS_DIR_ENV: &str = "SYMBIOTE_ACCOUNTS_DIR";
 
-/// Resolves the Heroes of the Storm `Accounts` folder, where the game saves replays.
-fn accounts_dir(app: &tauri::AppHandle) -> Option<PathBuf> {
+/// Resolves the folder to watch for replays: the env override, else the one the user
+/// picked if it's still there, else the Heroes of the Storm `Accounts` folder, where the
+/// game saves them.
+fn replays_dir(app: &tauri::AppHandle, picked: Option<String>) -> Option<PathBuf> {
     if let Some(dir) = std::env::var_os(ACCOUNTS_DIR_ENV) {
         return Some(dir.into());
     }
-    default_accounts_dir(app)
+
+    // A missing pick (e.g. an unmounted drive) falls back to the default; the pick stays
+    // saved, so it's used again once it's back.
+    picked
+        .map(PathBuf::from)
+        .filter(|dir| dir.is_dir())
+        .or_else(|| default_accounts_dir(app))
 }
 
 #[cfg(target_os = "windows")]
@@ -82,6 +90,7 @@ pub fn run() {
                 .build(),
         )
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .setup(|app| {
             let started = std::time::Instant::now();
@@ -106,12 +115,13 @@ pub fn run() {
             app.manage(SessionStart(chrono::Utc::now()));
             app.manage(ingester::IngestSubscribers::default());
             app.manage(ingester::Progress::default());
-            let dir = accounts_dir(app.handle());
-            match &dir {
-                Some(dir) => ingester::start(app.handle().clone(), dir.clone()),
-                None => log::warn!("couldn't find the replays folder, set {ACCOUNTS_DIR_ENV}"),
+            let dir = replays_dir(app.handle(), settings.replays_folder);
+            if dir.is_none() {
+                log::warn!("couldn't find the replays folder, pick one or set {ACCOUNTS_DIR_ENV}");
             }
-            app.manage(ReplaysFolder(dir));
+            // Managed first: the scan checks it to tell whether its folder is still watched.
+            app.manage(ReplaysFolder::new(dir.clone()));
+            ingester::start(app.handle().clone(), dir);
             Ok(())
         })
         .on_window_event(|window, event| {
@@ -159,6 +169,7 @@ pub fn run() {
             set_event_retention,
             get_database_stats,
             get_replays_folder,
+            change_replays_folder,
             open_replays_folder
         ])
         .build(tauri::generate_context!())

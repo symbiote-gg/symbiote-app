@@ -17,6 +17,7 @@ use crate::error::Result;
 use crate::retention::{restorable, EventRetention};
 use crate::types::map::MapFact;
 use crate::types::replay::{NewReplayBundle, ReplayIngested};
+use crate::types::settings::ReplaysFolder;
 use bundle::{SeededHeroes, SeededMaps};
 pub use progress::{IngestProgress, Progress};
 
@@ -49,8 +50,12 @@ struct FoundReplay {
     source: Source,
 }
 
-/// The queue of replays to ingest, managed once the ingester is watching for replays.
+/// The queue of replays to ingest, managed once the ingester has started.
 pub struct Queue(tokio::sync::mpsc::UnboundedSender<FoundReplay>);
+
+/// The watcher on the replays folder, if one is up. Dropping it stops the watch.
+#[derive(Default)]
+struct Watch(Mutex<Option<watcher::FolderWatcher>>);
 
 /// The channels that each replay stored by the ingester is streamed to.
 #[derive(Default)]
@@ -97,80 +102,29 @@ impl IngestSubscribers {
     }
 }
 
-/// Starts ingesting the replays under `dir` in the background, and returns immediately.
+/// Starts ingesting in the background, and returns immediately: the replays under `dir`
+/// if there is one, then the stale ones. [`watch`] points it at another folder later.
 ///
 /// Streams each replay stored to the [`IngestSubscribers`], and the scan and re-parse
 /// backlogs to [`Progress`]. They, the [`SqlitePool`] and the [`EventRetention`] must
 /// already be registered as managed state.
-pub fn start(app: tauri::AppHandle, dir: PathBuf) {
+pub fn start(app: tauri::AppHandle, dir: Option<PathBuf>) {
     let pool = app.state::<SqlitePool>().inner().clone();
     let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<FoundReplay>();
-
-    let Some(debouncer) = watcher::watch(&dir, tx.clone()) else {
-        return;
-    };
     app.manage(Queue(tx.clone()));
+    app.manage(Watch::default());
 
-    // Scan only once the watch is up, so a replay saved meanwhile is caught by one or the other.
-    // Both feed the same queue, so a file found twice is skipped by hash instead of racing.
-    let scan_pool = pool.clone();
+    let watched = dir.filter(|dir| watch_folder(&app, dir));
+
     let scan_app = app.clone();
     tauri::async_runtime::spawn(async move {
-        let progress = scan_app.state::<Progress>();
-        match scan::scan(&scan_pool, dir).await {
-            Ok(scan) => {
-                // An unreadable root (e.g. an unmounted drive) would look like every file got
-                // deleted. A file the watcher supersedes after the walk is pruned too, which
-                // only costs a re-parse on the next start.
-                if let Some(seen) = scan.seen {
-                    if let Err(e) = db::replays::prune_superseded(&scan_pool, &seen).await {
-                        log::error!("failed to prune the superseded replays: {e}");
-                    }
-                }
-                // Counted before they're sent, so none can settle before it's queued.
-                progress.queue(&scan_app, Source::Scan, scan.unseen.len());
-                scan.unseen.into_iter().for_each(|path| {
-                    let _ = tx.send(FoundReplay {
-                        path,
-                        source: Source::Scan,
-                    });
-                });
-            }
-            Err(e) => log::error!("failed to scan for existing replays: {e}"),
+        if let Some(dir) = watched {
+            scan_folder(&scan_app, dir).await;
         }
-
-        // A restore that failed or ran without the ingester left these purged, so they
-        // join the stale ones below.
-        let cutoff = scan_app.state::<EventRetention>().cutoff();
-        match restorable(&scan_pool, cutoff).await {
-            Ok(restorable) => {
-                let ids: Vec<i64> = restorable.iter().map(|(id, _)| *id).collect();
-                if let Err(e) = db::replays::mark_stale(&scan_pool, &ids).await {
-                    log::error!("failed to mark the restorable replays as stale: {e}");
-                }
-            }
-            Err(e) => log::error!("failed to list the restorable replays: {e}"),
-        }
-
-        // Queued after the new replays, which matter more. A stale replay whose file is
-        // gone keeps its old data, and is refreshed if the file turns up again.
-        match scan::stale(&scan_pool).await {
-            Ok(stale) => {
-                progress.queue(&scan_app, Source::Reparse, stale.len());
-                stale.into_iter().for_each(|path| {
-                    let _ = tx.send(FoundReplay {
-                        path,
-                        source: Source::Reparse,
-                    });
-                });
-            }
-            Err(e) => log::error!("failed to list the stale replays: {e}"),
-        }
+        requeue_stale(&scan_app).await;
     });
 
     tauri::async_runtime::spawn(async move {
-        let _debouncer = debouncer;
-
         // Heroes are seeded before the ingester starts, so the lookup can't go stale.
         let heroes = Arc::new(SeededHeroes::new(
             db::heroes::seeded_slugs_by_name(&pool)
@@ -228,6 +182,103 @@ pub fn start(app: tauri::AppHandle, dir: PathBuf) {
             });
         }
     });
+}
+
+/// Switches the watch over to `dir` and imports the replays already in it. Returns
+/// whether the watch is up; the previous one stops either way.
+pub fn watch(app: &tauri::AppHandle, dir: PathBuf) -> bool {
+    if !watch_folder(app, &dir) {
+        return false;
+    }
+
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move { scan_folder(&app, dir).await });
+    true
+}
+
+/// Whether a folder is being watched for new replays.
+pub fn watching(app: &tauri::AppHandle) -> bool {
+    lock(&app.state::<Watch>().0).is_some()
+}
+
+/// Replaces the watcher with one on `dir`, returning whether it's up.
+fn watch_folder(app: &tauri::AppHandle, dir: &Path) -> bool {
+    let tx = app.state::<Queue>().0.clone();
+    let watch = app.state::<Watch>();
+    let mut debouncer = lock(&watch.0);
+
+    // Dropped first, so the old folder's events stop before the new one's start.
+    *debouncer = None;
+    *debouncer = watcher::watch(dir, tx);
+    debouncer.is_some()
+}
+
+/// Queues the replays under `dir` that aren't stored yet. Started once the watch is up,
+/// so a replay saved meanwhile is caught by one or the other. Both feed the same queue,
+/// so a file found twice is skipped by hash instead of racing.
+async fn scan_folder(app: &tauri::AppHandle, dir: PathBuf) {
+    let pool = app.state::<SqlitePool>();
+    let progress = app.state::<Progress>();
+    let tx = &app.state::<Queue>().0;
+
+    match scan::scan(&pool, dir.clone()).await {
+        Ok(scan) => {
+            // An unreadable root (e.g. an unmounted drive) would look like every file got
+            // deleted. A file the watcher supersedes after the walk is pruned too, which
+            // only costs a re-parse on the next start. Skipped if the user switched folders
+            // mid-scan, or it'd prune the superseded files of the new one.
+            let still_watched = app.state::<ReplaysFolder>().get().as_deref() == Some(&*dir);
+            if let Some(seen) = scan.seen.filter(|_| still_watched) {
+                if let Err(e) = db::replays::prune_superseded(&pool, &seen).await {
+                    log::error!("failed to prune the superseded replays: {e}");
+                }
+            }
+            // Counted before they're sent, so none can settle before it's queued.
+            progress.queue(app, Source::Scan, scan.unseen.len());
+            scan.unseen.into_iter().for_each(|path| {
+                let _ = tx.send(FoundReplay {
+                    path,
+                    source: Source::Scan,
+                });
+            });
+        }
+        Err(e) => log::error!("failed to scan for existing replays: {e}"),
+    }
+}
+
+/// Queues the stored replays to re-parse, after the new ones, which matter more.
+async fn requeue_stale(app: &tauri::AppHandle) {
+    let pool = app.state::<SqlitePool>();
+    let progress = app.state::<Progress>();
+    let tx = &app.state::<Queue>().0;
+
+    // A restore that failed or ran without the ingester left these purged, so they
+    // join the stale ones below.
+    let cutoff = app.state::<EventRetention>().cutoff();
+    match restorable(&pool, cutoff).await {
+        Ok(restorable) => {
+            let ids: Vec<i64> = restorable.iter().map(|(id, _)| *id).collect();
+            if let Err(e) = db::replays::mark_stale(&pool, &ids).await {
+                log::error!("failed to mark the restorable replays as stale: {e}");
+            }
+        }
+        Err(e) => log::error!("failed to list the restorable replays: {e}"),
+    }
+
+    // A stale replay whose file is gone keeps its old data, and is refreshed if the file
+    // turns up again.
+    match scan::stale(&pool).await {
+        Ok(stale) => {
+            progress.queue(app, Source::Reparse, stale.len());
+            stale.into_iter().for_each(|path| {
+                let _ = tx.send(FoundReplay {
+                    path,
+                    source: Source::Reparse,
+                });
+            });
+        }
+        Err(e) => log::error!("failed to list the stale replays: {e}"),
+    }
 }
 
 /// Re-parses the replays played since `cutoff` whose events were purged and whose file

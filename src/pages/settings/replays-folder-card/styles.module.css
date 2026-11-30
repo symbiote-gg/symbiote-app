@@ -8,7 +8,7 @@
     @apply flex flex-col gap-6 px-gutter pb-6;
 }
 
-.path {
+.folder {
     @apply flex min-w-0 items-center gap-3 rounded-lg border border-line bg-bg py-3 pr-3 pl-4;
 }
 
@@ -16,14 +16,26 @@
     @apply size-5 shrink-0 text-fg-muted;
 }
 
-.pathText {
+.path {
+    @apply min-w-0 flex-1 cursor-auto;
+}
+
+.tail {
+    @apply shrink-0;
+}
+
+.pathTooltip {
+    @apply max-w-md break-all;
+}
+
+.notFound {
     @apply min-w-0 flex-1;
 }
 
-.stats {
-    @apply flex flex-wrap gap-x-10 gap-y-4;
+.dot {
+    @apply size-1.5 rounded-full bg-current;
 }
 
-.stat {
-    @apply flex flex-col gap-1.5;
+.tiles {
+    @apply grid grid-cols-3 gap-3;
 }

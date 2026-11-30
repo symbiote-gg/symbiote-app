@@ -102,6 +102,10 @@
     @apply mt-auto text-2xl font-semibold;
 }
 
+.panel.sm .value {
+    @apply text-xl;
+}
+
 .panel .detail {
     @apply -mt-0.5;
 }
