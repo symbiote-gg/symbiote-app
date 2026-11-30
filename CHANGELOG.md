@@ -10,6 +10,8 @@ and this project adheres to
 
 ### Added
 
+- Add a change button to the replays folder card, to pick another folder to
+  watch, and show whether the folder is being watched.
 - Add a random winning build to the hero page, with a mode filter in the hero
   page header.
 - Add a most played with card to the profile page, with a mode filter in the
@@ -81,6 +83,8 @@ and this project adheres to
 
 ### Changed
 
+- Improve the settings storage card, splitting the size between match events and
+  the rest for each retention option.
 - Replace the homepage profile and heroes cards with the session card.
 - Move the score over time chart inside the profile score card.
 - Improve the profile page layout.
@@ -121,6 +125,7 @@ and this project adheres to
 
 ### Fixed
 
+- Count only Quick Match and draft games in the session card win rate changes.
 - Fix the card header filters on small screens.
 - Fix the hero card animation issues.
 - Fix the recent replay card not updating when watched replays are ingested.
