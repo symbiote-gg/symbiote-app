@@ -65,11 +65,27 @@ pub async fn import_summary(
         .await
 }
 
-pub async fn count_since(executor: impl SqliteExecutor<'_>, since: i64) -> sqlx::Result<i64> {
-    sqlx::query_scalar("SELECT COUNT(*) FROM replays_view WHERE timestamp >= ?")
-        .bind(since)
-        .fetch_one(executor)
-        .await
+pub async fn count_with_events_since(
+    executor: impl SqliteExecutor<'_>,
+    since: i64,
+) -> sqlx::Result<i64> {
+    sqlx::query_scalar(
+        "SELECT COUNT(*) FROM replays_view r
+         WHERE r.timestamp >= ? AND EXISTS (SELECT 1 FROM events e WHERE e.game_id = r.game_id)",
+    )
+    .bind(since)
+    .fetch_one(executor)
+    .await
+}
+
+/// Returns the bytes of the pages the events and their index take.
+pub async fn event_bytes(executor: impl SqliteExecutor<'_>) -> sqlx::Result<i64> {
+    sqlx::query_scalar(
+        "SELECT COALESCE(SUM(pgsize), 0) FROM dbstat
+         WHERE name IN ('events', 'events_game_id_gameloop_idx')",
+    )
+    .fetch_one(executor)
+    .await
 }
 
 pub async fn count_with_events(executor: impl SqliteExecutor<'_>) -> sqlx::Result<i64> {
@@ -100,6 +116,21 @@ mod tests {
         assert_eq!(replays, 2);
         assert!(last_import.is_some());
         assert_eq!(oldest_game, DateTime::from_timestamp(100, 0));
+    }
+
+    #[tokio::test]
+    async fn measures_the_events_pages() {
+        let pool = pool().await;
+        let empty = event_bytes(&pool).await.unwrap();
+
+        for i in 0..200 {
+            insert_bundle(&pool, game_with_events(&format!("game {i}"), 100 + i))
+                .await
+                .unwrap();
+        }
+        let events = event_bytes(&pool).await.unwrap();
+        assert!(events > empty);
+        assert!(crate::db::bytes(&pool).await.unwrap() > events);
     }
 
     #[tokio::test]

@@ -72,12 +72,14 @@ pub async fn preview(pool: &SqlitePool, years: Option<u32>) -> Result<RetentionP
     let cutoff = events_cutoff(years);
     let expiring = db::replays::list_expiring(pool, cutoff).await?;
     let purged = db::replays::list_restorable(pool, cutoff).await?;
+    let with_events = db::replays::count_with_events_since(pool, cutoff).await?;
     Ok(tauri::async_runtime::spawn_blocking(move || {
         let restorable = purged.iter().filter(|(_, path)| on_disk(path)).count();
         RetentionPreview {
             expiring: expiring.len(),
             lost: expiring.iter().filter(|path| !on_disk(path)).count(),
             restorable,
+            kept: usize::try_from(with_events).unwrap_or(0) + restorable,
             unrestorable: purged.len() - restorable,
             cutoff: years.and_then(|_| DateTime::from_timestamp(cutoff, 0)),
         }

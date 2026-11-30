@@ -21,6 +21,8 @@ pub struct RetentionPreview {
     pub lost: usize,
     /// Replays whose events would be restored from their file.
     pub restorable: usize,
+    /// Replays inside the retention that would have their events once it's applied.
+    pub kept: usize,
     /// Purged replays in range whose file is gone, so their events stay purged.
     pub unrestorable: usize,
     /// Replays played before it lose their events, `None` if they're kept forever.
@@ -30,10 +32,12 @@ pub struct RetentionPreview {
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DatabaseStats {
-    /// Size on disk, the write-ahead log included.
+    /// Size of the database's pages, not of its files, so it splits exactly into events
+    /// and the rest.
     pub bytes: u64,
+    /// Pages taken by the events and their index, out of `bytes`.
+    pub event_bytes: u64,
     pub games_with_events: i64,
-    pub games_last_year: i64,
 }
 
 /// The folder the ingester watches for replays, if one was found.

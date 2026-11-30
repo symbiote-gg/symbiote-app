@@ -99,6 +99,14 @@ pub async fn checkpoint(pool: &SqlitePool) -> sqlx::Result<()> {
     Ok(())
 }
 
+/// Returns the bytes of the database's pages, the ones still in the write-ahead log
+/// included, so it adds up with `dbstat` sizes that read through the log too.
+pub async fn bytes(pool: &SqlitePool) -> sqlx::Result<i64> {
+    sqlx::query_scalar("SELECT page_count * page_size FROM pragma_page_count(), pragma_page_size()")
+        .fetch_one(pool)
+        .await
+}
+
 /// A table's bundled facts that differ from the ones it was last seeded with.
 ///
 /// The facts are hashed as mapped, not as bundled, so a change in the mapping reseeds

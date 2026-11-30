@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Folder } from "lucide-react";
+import { Folder, FolderSync } from "lucide-react";
 import { useFormatter, useTranslations } from "use-intl";
 
 import { replaysFolderQuery } from "@/api/queries";
@@ -45,7 +45,12 @@ export function ReplaysFolderCard() {
 
     return (
         <Card className={styles.root}>
-            <CardHeader size="sm" title={t("title")} subtitle={t("subtitle")} />
+            <CardHeader
+                size="sm"
+                icon={FolderSync}
+                title={t("title")}
+                subtitle={t("subtitle")}
+            />
             <div className={styles.body}>
                 {error && <ErrorMessage error={error} />}
                 {folder && (

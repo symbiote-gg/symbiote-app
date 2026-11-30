@@ -16,8 +16,15 @@ export const keptFor = (years: number | null) => years ?? Infinity;
 
 export const bytesPerGame = (stats: DatabaseStats | undefined) =>
     stats && stats.gamesWithEvents > 0
-        ? stats.bytes / stats.gamesWithEvents
+        ? stats.eventBytes / stats.gamesWithEvents
         : 0;
+
+/** Bytes that stay whatever the retention: results, scoreboards, stats. */
+export const restBytes = (stats: DatabaseStats) =>
+    Math.max(stats.bytes - stats.eventBytes, 0);
+
+export const eventBytesFor = (stats: DatabaseStats, kept: number) =>
+    bytesPerGame(stats) * kept;
 
 export type RetentionChange = {
     years: number | null;

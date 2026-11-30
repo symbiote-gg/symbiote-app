@@ -1,5 +1,5 @@
 import classNames from "classnames";
-import { ArrowRight, Database } from "lucide-react";
+import { Database } from "lucide-react";
 import { useTranslations } from "use-intl";
 
 import { useFormatSize } from "@/hooks/useFormatSize";
@@ -8,36 +8,32 @@ import { Eyebrow, Legend, Typography } from "@/ui";
 import styles from "./styles.module.css";
 
 export interface SizeProjectionProps {
-    bytes: number;
-    freed: number;
-    restored: number;
-    growth: number;
-    forever: boolean;
+    events: number;
+    rest: number;
+    /** Size with every timeline kept, `null` when that's the one shown. */
+    forever: number | null;
+    estimate: boolean;
 }
 
 export function SizeProjection({
-    bytes,
-    freed,
-    restored,
-    growth,
+    events,
+    rest,
     forever,
+    estimate,
 }: SizeProjectionProps) {
     const t = useTranslations("settings.storage");
     const formatSize = useFormatSize();
 
-    const changes = freed > 0 || restored > 0;
-    const grows = !changes && forever && growth > 0;
-    const after = bytes - freed + restored + (grows ? growth : 0);
-    const scale = Math.max(bytes, after) || 1;
+    const total = events + rest;
+    const scale = Math.max(total, forever ?? 0) || 1;
     const width = (part: number) => `${(part / scale) * 100}%`;
 
-    const segments = [
-        { key: "kept", size: bytes - freed, shown: true },
-        { key: "freed", size: freed, shown: freed > 0 },
-        { key: "restored", size: restored, shown: restored > 0 },
-        { key: "growth", size: growth, shown: grows },
-    ] as const;
-    const shown = segments.filter((segment) => segment.shown);
+    const label = (key: "events" | "rest", size: number) => (
+        <>
+            {t(`legend.${key}`)}
+            <span className={styles.value}>{formatSize(size)}</span>
+        </>
+    );
 
     return (
         <div className={styles.root}>
@@ -50,40 +46,37 @@ export function SizeProjection({
                     mono
                     weight="semibold"
                     noWrap
-                    className={styles.sizes}
+                    className={styles.total}
                 >
-                    {changes || grows ? (
-                        <>
-                            <span className={styles.from}>
-                                {formatSize(bytes)}
-                            </span>
-                            <ArrowRight className={styles.arrow} />
-                            {`~${formatSize(after)}`}
-                        </>
-                    ) : (
-                        formatSize(bytes)
-                    )}
+                    {estimate ? `~${formatSize(total)}` : formatSize(total)}
                 </Typography>
             </div>
             <div className={styles.track} aria-hidden>
-                {shown.map((segment) => (
-                    <span
-                        key={segment.key}
-                        className={classNames(
-                            styles.segment,
-                            styles[segment.key],
-                        )}
-                        style={{ width: width(segment.size) }}
-                    />
-                ))}
+                <span
+                    className={classNames(styles.segment, styles.events)}
+                    style={{ width: width(events) }}
+                />
+                <span
+                    className={classNames(styles.segment, styles.rest)}
+                    style={{ width: width(rest) }}
+                />
             </div>
-            <Legend
-                items={shown.map((segment) => ({
-                    key: segment.key,
-                    label: t(`legend.${segment.key}`),
-                    swatch: styles[segment.key],
-                }))}
-            />
+            <div className={styles.footer}>
+                <Legend
+                    items={[
+                        {
+                            key: "events",
+                            label: label("events", events),
+                            swatch: styles.events,
+                        },
+                        {
+                            key: "rest",
+                            label: label("rest", rest),
+                            swatch: styles.rest,
+                        },
+                    ]}
+                />
+            </div>
         </div>
     );
 }

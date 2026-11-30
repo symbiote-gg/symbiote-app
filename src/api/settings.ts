@@ -10,6 +10,8 @@ export type RetentionPreview = {
     /** Expiring games whose replay file is gone, so their timeline can't come back. */
     lost: number;
     restorable: number;
+    /** Games in range that have their timeline once it's applied. */
+    kept: number;
     /** Purged games in range whose replay file is gone, so their timeline stays purged. */
     unrestorable: number;
     /** Games played before it lose their timeline, `null` if kept forever. */
@@ -18,8 +20,9 @@ export type RetentionPreview = {
 
 export type DatabaseStats = {
     bytes: number;
+    /** Out of `bytes`, the pages the events and their index take. */
+    eventBytes: number;
     gamesWithEvents: number;
-    gamesLastYear: number;
 };
 
 export type ReplaysFolderStats = {

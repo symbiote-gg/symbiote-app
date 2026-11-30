@@ -16,16 +16,8 @@
     @apply size-3.5 shrink-0 text-fg-muted;
 }
 
-.sizes {
-    @apply flex items-baseline gap-2 text-xl leading-none;
-}
-
-.from {
-    @apply text-fg-muted;
-}
-
-.arrow {
-    @apply size-4 shrink-0 self-center text-fg-muted;
+.total {
+    @apply text-xl leading-none;
 }
 
 .track {
@@ -36,23 +28,18 @@
     @apply h-full shrink-0 transition-[width] duration-300;
 }
 
-.kept {
+.events {
     @apply bg-primary;
 }
 
-.freed {
-    background: repeating-linear-gradient(
-        -45deg,
-        color-mix(in oklab, var(--color-fg-muted) 35%, var(--color-bg)) 0 4px,
-        color-mix(in oklab, var(--color-fg-muted) 15%, var(--color-bg)) 4px 8px
-    );
+.rest {
+    background: color-mix(in oklab, var(--color-fg-muted) 35%, var(--color-bg));
 }
 
-.restored,
-.growth {
-    background: repeating-linear-gradient(
-        -45deg,
-        color-mix(in oklab, var(--color-primary) 60%, var(--color-bg)) 0 4px,
-        color-mix(in oklab, var(--color-primary) 25%, var(--color-bg)) 4px 8px
-    );
+.footer {
+    @apply flex flex-wrap items-center justify-between gap-x-6 gap-y-2;
+}
+
+.value {
+    @apply ml-2 font-mono font-semibold text-fg;
 }

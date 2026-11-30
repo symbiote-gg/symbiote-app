@@ -898,17 +898,13 @@
         },
         "storage": {
             "title": "Keep match events for",
-            "subtitle": "Older games lose their timeline but keep their result, scoreboard and stats. Choosing a longer time later reads the events back from your <code>.StormReplay</code> files.",
+            "subtitle": "Timelines, kill feeds and death maps need match events. Older games keep their result, scoreboard and stats either way.",
             "years": "{count, plural, one {# year} other {# years}}",
             "forever": "Forever",
-            "since": "since {date}",
-            "allGames": "all games",
             "size": "Database size",
             "legend": {
-                "kept": "Kept",
-                "freed": "Freed",
-                "restored": "Read back from replay files",
-                "growth": "Next 12 months at your pace"
+                "events": "Match events",
+                "rest": "Results, scoreboards, stats"
             },
             "confirm": "Removes the match events of <b>{count, plural, one {# game} other {# games}}</b> played before {date}, freeing about <mono>{size}</mono>{lost, plural, =0 {.} one {, but <b># of them</b> can't be restored later because its replay file is gone.} other {, but <b># of them</b> can't be restored later because their replay files are no longer on disk.}}",
             "confirmNone": "No games older than {years, plural, one {# year} other {# years}} still have match events, so nothing is removed now. Games lose their events once they pass that age.",

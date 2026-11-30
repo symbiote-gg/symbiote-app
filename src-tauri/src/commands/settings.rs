@@ -28,24 +28,17 @@ pub async fn set_event_retention(app: AppHandle, years: Option<u32>) -> Result<(
     crate::retention::set(&app, years).await
 }
 
-/// Returns how many bytes the database takes on disk, and how many games it holds with
-/// their events and from the last year.
+/// Returns how many bytes the database's pages take, how many of them the events take,
+/// and how many games it holds with their events.
 #[tauri::command]
-pub async fn get_database_stats(
-    app: AppHandle,
-    pool: State<'_, SqlitePool>,
-) -> Result<DatabaseStats> {
-    let path = crate::db::path(&app)?;
-    let wal = path.with_extension("db-wal");
-    let last_year = crate::retention::events_cutoff(Some(1));
+pub async fn get_database_stats(pool: State<'_, SqlitePool>) -> Result<DatabaseStats> {
+    let bytes = crate::db::bytes(&pool).await?;
+    let event_bytes = crate::db::replays::event_bytes(&*pool).await?;
+
     Ok(DatabaseStats {
-        bytes: [path, wal]
-            .iter()
-            .filter_map(|file| file.metadata().ok())
-            .map(|meta| meta.len())
-            .sum(),
+        bytes: u64::try_from(bytes).unwrap_or(0),
+        event_bytes: u64::try_from(event_bytes).unwrap_or(0),
         games_with_events: crate::db::replays::count_with_events(&*pool).await?,
-        games_last_year: crate::db::replays::count_since(&*pool, last_year).await?,
     })
 }
 

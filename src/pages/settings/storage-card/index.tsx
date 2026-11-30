@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import classNames from "classnames";
-import { Info, RefreshCw, TriangleAlert } from "lucide-react";
+import { Database, Info, RefreshCw, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { useFormatter, useTranslations } from "use-intl";
 
@@ -14,9 +14,7 @@ import {
     Card,
     CardHeader,
     ErrorMessage,
-    Segmented,
     Typography,
-    richCode,
     richMono,
     richStrong,
 } from "@/ui";
@@ -27,9 +25,12 @@ import {
     type RetentionChange,
     buildRetentionChange,
     bytesPerGame,
+    eventBytesFor,
+    restBytes,
     toRetention,
     toYears,
 } from "@/utils/retention";
+import { RetentionTiles } from "./retention-tiles";
 import { SizeProjection } from "./size-projection";
 
 import styles from "./styles.module.css";
@@ -70,19 +71,38 @@ export function StorageCard({ years }: StorageCardProps) {
                   year: "numeric",
               });
 
-    const sinceHint = (index: number) => {
-        const cutoff = previews[index].data?.cutoff;
-        return cutoff ? t("since", { date: formatMonth(cutoff) }) : undefined;
-    };
+    const saved = toRetention(years);
 
-    const options = RETENTIONS.map((value, index) => ({
-        value,
-        label:
-            value === "forever"
-                ? t("forever")
-                : t("years", { count: Number(value) }),
-        hint: value === "forever" ? t("allGames") : sinceHint(index),
-    }));
+    // The saved option shows the measured split, the others estimate theirs from its share per game
+    const sizes = RETENTIONS.map((value, index) => {
+        const kept = previews[index].data?.kept;
+        if (!stats) return null;
+        if (value !== saved && kept === undefined) return null;
+
+        const events =
+            value === saved
+                ? stats.eventBytes
+                : eventBytesFor(stats, kept ?? 0);
+        const rest = restBytes(stats);
+
+        return { events, rest, total: events + rest };
+    });
+
+    const tiles = RETENTIONS.map((value, index) => {
+        const size = sizes[index];
+
+        return {
+            value,
+            label:
+                value === "forever"
+                    ? t("forever")
+                    : t("years", { count: Number(value) }),
+            size: size ? formatSize(size.total) : "-",
+        };
+    });
+
+    const shownSize = sizes[RETENTIONS.indexOf(shown)];
+    const foreverSize = sizes[RETENTIONS.indexOf("forever")];
 
     const onChange = (value: Retention) => {
         if (retention.isPending) return;
@@ -138,16 +158,16 @@ export function StorageCard({ years }: StorageCardProps) {
         <Card className={styles.root}>
             <CardHeader
                 size="sm"
+                icon={Database}
                 title={t("title")}
-                subtitle={t.rich("subtitle", { code: richCode })}
+                subtitle={t("subtitle")}
             />
             <div className={styles.body}>
-                <Segmented
+                <RetentionTiles
                     label={t("title")}
-                    options={options}
+                    tiles={tiles}
                     value={shown}
                     disabled={importing}
-                    fill
                     onChange={onChange}
                 />
                 {importing && (
@@ -155,13 +175,16 @@ export function StorageCard({ years }: StorageCardProps) {
                         {t("busy")}
                     </Typography>
                 )}
-                {stats && (
+                {shownSize && (
                     <SizeProjection
-                        bytes={stats.bytes}
-                        freed={change?.freed ?? 0}
-                        restored={change?.restored ?? 0}
-                        growth={stats.gamesLastYear * perGame}
-                        forever={toYears(shown) === null}
+                        events={shownSize.events}
+                        rest={shownSize.rest}
+                        forever={
+                            shown === "forever"
+                                ? null
+                                : (foreverSize?.total ?? null)
+                        }
+                        estimate={shown !== saved}
                     />
                 )}
                 {retention.error && <ErrorMessage error={retention.error} />}

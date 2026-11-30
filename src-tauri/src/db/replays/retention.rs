@@ -75,8 +75,8 @@ mod tests {
     use super::*;
     use crate::db::replays::test_utils::*;
     use crate::db::replays::{
-        count, count_since, count_with_events, hash_status, list_stale_paths, HashStatus,
-        InsertOutcome,
+        count, count_with_events, count_with_events_since, hash_status, list_stale_paths,
+        HashStatus, InsertOutcome,
     };
     use crate::db::test_utils::pool;
 
@@ -117,7 +117,8 @@ mod tests {
             list_expiring(&pool, 500).await.unwrap(),
             ["kept.StormReplay"]
         );
-        assert_eq!(count_since(&pool, 200).await.unwrap(), 2);
+        assert_eq!(count_with_events_since(&pool, 200).await.unwrap(), 1);
+        assert_eq!(count_with_events_since(&pool, 450).await.unwrap(), 0);
         assert_eq!(count_with_events(&pool).await.unwrap(), 1);
 
         let restorable = list_restorable(&pool, 200).await.unwrap();

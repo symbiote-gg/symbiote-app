@@ -22,7 +22,6 @@ export * from "./rich-text";
 export * from "./rolling-number";
 export * from "./rolling-number/rolling";
 export * from "./search-input";
-export * from "./segmented";
 export * from "./select";
 export * from "./side";
 export * from "./skeleton";

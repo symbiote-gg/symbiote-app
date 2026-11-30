@@ -8,7 +8,17 @@ export function useSetEventRetention() {
 
     return useMutation({
         mutationFn: setEventRetention,
-        onSuccess: (_, years) => {
+        onSuccess: async (_, years) => {
+            // Sizes are measured for the saved retention, so they refetch before it moves
+            await Promise.all([
+                queryClient.invalidateQueries({
+                    queryKey: databaseStatsQuery.queryKey,
+                }),
+                queryClient.invalidateQueries({
+                    queryKey: queryKeys.retentionPreviews,
+                }),
+            ]);
+
             // Set rather than refetched, so the old value can't show again meanwhile.
             queryClient.setQueryData(
                 settingsQuery.queryKey,
@@ -16,17 +26,9 @@ export function useSetEventRetention() {
                     settings && { ...settings, eventRetentionYears: years },
             );
 
-            return Promise.all([
-                queryClient.invalidateQueries({
-                    queryKey: databaseStatsQuery.queryKey,
-                }),
-                queryClient.invalidateQueries({
-                    queryKey: queryKeys.retentionPreviews,
-                }),
-                queryClient.invalidateQueries({
-                    queryKey: queryKeys.replayDetails,
-                }),
-            ]);
+            return queryClient.invalidateQueries({
+                queryKey: queryKeys.replayDetails,
+            });
         },
     });
 }

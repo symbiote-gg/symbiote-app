@@ -1,0 +1,33 @@
+@reference "@/index.css";
+
+.root {
+    @apply grid grid-cols-2 gap-3 lg:grid-cols-4;
+}
+
+.tile {
+    @apply flex cursor-pointer flex-col items-start gap-2 rounded-xl border border-line bg-surface-2/40 px-4 py-3.5 text-left transition-colors;
+}
+
+.tile:not(.checked):hover:enabled {
+    @apply bg-surface-2;
+}
+
+.tile:focus-visible {
+    @apply outline-3 outline-primary-text;
+}
+
+.tile:disabled {
+    @apply cursor-not-allowed opacity-50;
+}
+
+.checked {
+    @apply bg-selected-soft;
+}
+
+.head {
+    @apply flex items-center gap-2.5;
+}
+
+.size {
+    @apply text-xl leading-none;
+}
