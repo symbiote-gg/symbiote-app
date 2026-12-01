@@ -10,6 +10,11 @@ and this project adheres to
 
 ### Added
 
+- Add the game chat to the replay timeline, with a popover for each message.
+- Add a what was said card to the replay page, with a word cloud of the chat
+  messages.
+- Add a who talked card to the replay page, with the messages each player sent.
+- Add chatty game to standouts.
 - Add a change button to the replays folder card, to pick another folder to
   watch, and show whether the folder is being watched.
 - Add a random winning build to the hero page, with a mode filter in the hero
@@ -21,7 +26,6 @@ and this project adheres to
 - Show a notification dot on the tray and window icons when new replays wait to
   be viewed.
 - Add a session card to the homepage, with the bests beaten in the session.
-- Add a score chart to the hero page.
 - Add career bests, recent form, party size and roles cards to the profile page.
 - Add empty states to the replays lists and the heroes page.
 - Add the Symbiote score to the profile page, with a score card, including the
@@ -83,6 +87,8 @@ and this project adheres to
 
 ### Changed
 
+- Improve the hero and profile pages layouts.
+- Improve the cards descriptions and texts.
 - Improve the settings storage card, splitting the size between match events and
   the rest for each retention option.
 - Replace the homepage profile and heroes cards with the session card.
@@ -125,6 +131,7 @@ and this project adheres to
 
 ### Fixed
 
+- Fix the particle effect styles in the hero and profile headers.
 - Count only Quick Match and draft games in the session card win rate changes.
 - Fix the card header filters on small screens.
 - Fix the hero card animation issues.
