@@ -326,9 +326,6 @@
             "pool": "{count, plural, =0 {vs the role only} one {vs # {hero} player} other {vs # {hero} players}}",
             "smallPool": "{count, plural, =0 {Small pool, vs the role only} one {Small pool, vs # {hero} player} other {Small pool, vs # {hero} players}}"
         },
-        "scoreHistory": {
-            "subtitle": "Your {hero} score after each game, rated on the {window, plural, one {# game} other {# games}} up to it. Past points can shift as new replays add players to rank against."
-        },
         "trend": {
             "title": "Win rate over time",
             "subtitle": "Climbing or sliding? Your career win rate on {hero} over the last {days} days, over games played per day.",

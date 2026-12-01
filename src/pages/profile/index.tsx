@@ -19,16 +19,7 @@ export function Profile() {
     return (
         <Page>
             <ProfileHeader scope={scope} onScopeChange={setScope} />
-            <ProfileBests scope={scope} />
             <ScoreCard scope={scope} />
-            <div className={styles.grid}>
-                <div className={styles.narrow}>
-                    <Players scope={scope} />
-                </div>
-                <div className={styles.wide}>
-                    <PartySize scope={scope} />
-                </div>
-            </div>
             <div className={styles.grid}>
                 <div className={styles.wide}>
                     <RecentForm scope={scope} />
@@ -37,7 +28,16 @@ export function Profile() {
                     <Roles scope={scope} />
                 </div>
             </div>
+            <ProfileBests scope={scope} />
             <ScoreHeroes scope={scope} />
+            <div className={styles.grid}>
+                <div className={styles.wide}>
+                    <PartySize scope={scope} />
+                </div>
+                <div className={styles.narrow}>
+                    <Players scope={scope} />
+                </div>
+            </div>
         </Page>
     );
 }

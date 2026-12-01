@@ -140,6 +140,24 @@
     @apply w-72;
 }
 
-.rateBar {
-    @apply block size-full rounded-lg;
+.tickBar {
+    @apply absolute right-0 h-2 w-8 -translate-y-1/2;
+}
+
+.line .strokeSkeleton {
+    fill: none;
+    @apply stroke-line;
+    stroke-width: 2px;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+}
+
+.barSkeleton {
+    @apply block w-full max-w-10 rounded-t bg-line/60;
+    margin-inline: 1px;
+}
+
+.labelBar {
+    @apply w-10;
 }

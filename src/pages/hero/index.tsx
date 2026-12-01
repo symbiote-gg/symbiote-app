@@ -18,7 +18,6 @@ import { GameLength } from "./game-length";
 import { Games } from "./games";
 import { GamesSkeleton } from "./games/skeleton";
 import { Maps } from "./maps";
-import { HeroScoreHistory } from "./score-history";
 import { Talents } from "./talents";
 import { TeamShare } from "./team-share";
 import { Trend } from "./trend";
@@ -69,9 +68,6 @@ export function HeroDetail() {
                             onScopeChange={setScope}
                         />
                         <div className={styles.grid}>
-                            <div className={styles.bests}>
-                                <BestsSkeleton />
-                            </div>
                             <div
                                 className={classNames(
                                     styles.trend,
@@ -82,6 +78,9 @@ export function HeroDetail() {
                             </div>
                             <div className={styles.games}>
                                 <GamesSkeleton />
+                            </div>
+                            <div className={styles.bests}>
+                                <BestsSkeleton />
                             </div>
                         </div>
                     </>
@@ -128,9 +127,6 @@ export function HeroDetail() {
                 )}
                 {!!hero?.games && (
                     <div className={styles.grid} aria-busy={isPlaceholderData}>
-                        <div className={styles.bests}>
-                            <Bests hero={hero} />
-                        </div>
                         <div
                             className={classNames(styles.trend, {
                                 [styles.beside]: games,
@@ -143,12 +139,8 @@ export function HeroDetail() {
                                 <Games hero={hero} />
                             </div>
                         )}
-                        <div className={styles.scoreHistory}>
-                            <HeroScoreHistory
-                                heroId={hero.heroId}
-                                hero={hero.name}
-                                scope={scope}
-                            />
+                        <div className={styles.bests}>
+                            <Bests hero={hero} />
                         </div>
                         <div className={styles.talents}>
                             <Talents talents={hero.talents} />

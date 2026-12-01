@@ -1,16 +1,8 @@
-import { History as HistoryIcon } from "lucide-react";
 import { type MouseEvent, useId, useState } from "react";
 import { useFormatter, useTranslations } from "use-intl";
 
 import type { ScorePoint } from "@/api/stats";
-import {
-    Card,
-    CardHeader,
-    ChipButton,
-    ChipDivider,
-    ChipGroup,
-    Typography,
-} from "@/ui";
+import { ChipButton, ChipDivider, ChipGroup, Typography } from "@/ui";
 import { usePlayedDate } from "@/utils/dates";
 import { TIERS, rankTone, tierIndex, tierRange } from "../score-card/tiers";
 import { RECENT, type Range, type ScoreDay, scoreDays } from "./days";
@@ -97,38 +89,11 @@ function span(points: ScorePoint[], range: Range) {
 
 const tierText = (score: number) => rankTone(TIERS[tierIndex(score)].rank);
 
-export interface ScoreHistoryCardProps {
-    points: ScorePoint[];
-    subtitle: string;
-}
-
-export function ScoreHistoryCard({ points, subtitle }: ScoreHistoryCardProps) {
-    const t = useTranslations("profile.score");
-    const history = useHistory(points);
-
-    return (
-        <Card>
-            <CardHeader
-                size="sm"
-                icon={HistoryIcon}
-                title={t("history.title")}
-                subtitle={subtitle}
-                wrap
-                action={<RangeChips history={history} />}
-            />
-            <div className={styles.body}>
-                <HistoryChart history={history} />
-            </div>
-        </Card>
-    );
-}
-
 export interface ScoreHistoryPanelProps {
     points: ScorePoint[];
     subtitle: string;
 }
 
-/** The history without its card, for a section inside another one. */
 export function ScoreHistoryPanel({
     points,
     subtitle,

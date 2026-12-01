@@ -1,9 +1,5 @@
 @reference "@/index.css";
 
-.body {
-    @apply px-gutter pb-6;
-}
-
 .section {
     @apply flex flex-col gap-4;
 }

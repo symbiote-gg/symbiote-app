@@ -32,11 +32,6 @@
     @apply xl:col-span-4;
 }
 
-/* Heroes short of rated games have no score history to show. */
-.scoreHistory:empty {
-    @apply hidden;
-}
-
 .teamShare {
     @apply xl:col-span-6;
 }
@@ -51,6 +46,7 @@
 
 /* Everything past the trend starts below the fold, so its layout and paint
    wait until it scrolls into view instead of landing in the mount frame. */
+.bests,
 .talents,
 .maps,
 .teamShare,
@@ -59,6 +55,9 @@
     content-visibility: auto;
 }
 
+.bests {
+    contain-intrinsic-block-size: auto 16rem;
+}
 .talents {
     contain-intrinsic-block-size: auto 40rem;
 }
