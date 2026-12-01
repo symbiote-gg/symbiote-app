@@ -46,7 +46,7 @@
             "lists": "Session lists",
             "empty": {
                 "title": "No games yet",
-                "body": "Play a game with the app open to start a session. Your win rate, score and streaks are tracked against your career."
+                "body": "Play a game with the app open to start a session. Your win rate, score and streaks are compared with your career."
             }
         }
     },
@@ -76,11 +76,11 @@
         },
         "bests": {
             "title": "Personal bests",
-            "subtitle": "Your best games across every hero and map. These are the numbers to beat."
+            "subtitle": "Your best games across every hero and map."
         },
         "partySize": {
             "title": "Party size",
-            "subtitle": "How many of your games you played alone or in a party, and how they went.",
+            "subtitle": "Solo or in a party, and how often you won each way.",
             "sizes": {
                 "1": "Solo",
                 "2": "Duo",
@@ -99,7 +99,7 @@
         },
         "players": {
             "title": "Players",
-            "subtitle": "The players you played with most. Win rate is yours, in the games you shared.",
+            "subtitle": "The players you played with most, and your win rate in games together.",
             "bestDuo": "Best duo",
             "detail": "{count, plural, one {# game} other {# games}}, mostly {hero}, last {date}"
         },
@@ -139,7 +139,7 @@
             "method": {
                 "trigger": "How it's scored",
                 "title": "How your score works",
-                "subtitle": "Every game, scored the same way.",
+                "subtitle": "Every game is scored the same way.",
                 "steps": {
                     "games": {
                         "label": "Counts",
@@ -153,15 +153,15 @@
                     },
                     "rank": {
                         "label": "Ranked",
-                        "body": "Each stat against other players on the same hero in your replays, or on its role when the hero is rare. You earn the share you beat."
+                        "body": "Each stat against other players on the same hero in your replays, or on its role when the hero is rare. You get the share of players you beat."
                     },
                     "weight": {
                         "label": "Points",
-                        "body": "Each part is split among the hero's stats by how much they matter on it. A part with no stat for the hero hands its points to the rest."
+                        "body": "Each part's points are split among the hero's stats by how much they matter on it. If a part has no stat for the hero, its points go to the other parts."
                     },
                     "live": {
                         "label": "Live",
-                        "body": "Nothing is locked in. Every new replay brings new players to rank against, so past games and scores can shift a little."
+                        "body": "Scores aren't final. New replays add players to rank against, so past scores can change a little."
                     }
                 },
                 "footnote": "Your score is the average of your games. A stat is worth more on some heroes than others, so the max shown for it is its average across the games you played."
@@ -328,7 +328,7 @@
         },
         "trend": {
             "title": "Win rate over time",
-            "subtitle": "Climbing or sliding? Your career win rate on {hero} over the last {days} days, over games played per day.",
+            "subtitle": "Climbing or sliding? Your career win rate on {hero} over the last {days} days, with the games you played each day.",
             "games": "{count, plural, one {# game} other {# games}}",
             "noGames": "No games",
             "record": "{wins}-{losses}",
@@ -340,7 +340,7 @@
         },
         "teamShare": {
             "title": "Team share",
-            "subtitle": "Your cut of the team's totals, averaged per game on {hero}.",
+            "subtitle": "Your share of the team's totals, averaged per game on {hero}.",
             "heroDamage": "Hero damage",
             "siegeDamage": "Siege damage",
             "healing": "Healing",
@@ -360,24 +360,24 @@
         },
         "awards": {
             "title": "Awards",
-            "subtitle": "Your trophy cabinet: every end of game award earned on {hero}.",
+            "subtitle": "Every end of game award you've earned on {hero}.",
             "games": "{count} of {games, plural, one {# game} other {# games}}",
             "empty": "No awards in these games."
         },
         "talents": {
             "title": "Talents",
-            "subtitle": "Gold marks your go-to pick at each level. Win rates show from {games} games.",
+            "subtitle": "Gold marks your most picked talent at each level. Win rates show after {games} games.",
             "pick": "pick",
             "win": "win",
             "games": "{games, plural, one {# game} other {# games}}"
         },
         "bests": {
             "title": "Personal bests",
-            "subtitle": "The numbers to beat on {hero}."
+            "subtitle": "Your best games on {hero}."
         },
         "maps": {
             "title": "Maps",
-            "subtitle": "Where you win, where you don't. Maps with {games}+ games first.",
+            "subtitle": "Where you win, where you don't. Maps with {games}+ games come first.",
             "games": "{count, plural, one {# game} other {# games}}"
         },
         "games": {
@@ -386,7 +386,7 @@
             "noResult": "No result",
             "noBestGame": {
                 "headline": "No game yet",
-                "description": "Your biggest kill count on {hero} will land here."
+                "description": "Your game with the most kills on {hero} shows up here."
             },
             "meta": "{map}, {date}",
             "kad": "K/A/D"
@@ -482,7 +482,7 @@
         "flowDescription": "{flow, select, stomp {Your team never fell behind on XP and won by a wide margin} stomped {The enemy never fell behind on XP and won by a wide margin} comeback {Your team trailed on XP or lost several forts, and turned it around} leadLost {Your team led on XP or took several forts, but the enemy turned it around} controlled {Your team held the XP lead for most of the game} outpaced {The enemy held the XP lead for most of the game} other {XP, kills and forts stayed even, or the XP lead kept changing hands}}",
         "standouts": {
             "title": "What stood out",
-            "subtitle": "The highs and lows of this game. Once you've played this hero a few times, slip-ups only show up when they're worse than your usual.",
+            "subtitle": "The highs and lows of this game. After a few games on this hero, mistakes only show when they're worse than usual for you.",
             "aloneDeaths": "came with no ally nearby, outside a team fight.",
             "pickDeaths": "were picks or ganks: deaths outside a real fight.",
             "firstDead": "started with you going down first.",
@@ -491,7 +491,7 @@
             "timeDead": "{percent}% of the game spent waiting to respawn.",
             "fightRecord": "{variant, select, tank {that opened with you there were won.} other {you fought in were won.}}{lostBehind, plural, =0 {} other { # lost with your team a talent tier behind.}}",
             "missedFights": "happened with you nowhere near the kills.",
-            "allFights": "you were around for every single one.",
+            "allFights": "you were there for all of them.",
             "stolenCamps": "by the enemy on your side of the map.",
             "unansweredEngages": "where you died and no enemy fell in the next 5 seconds.",
             "lanePressure": "taken with your part in bringing them down.",
@@ -554,7 +554,7 @@
         },
         "xpSources": {
             "title": "XP by source",
-            "subtitle": "Where the levels came from, team by team. The passive gain every team gets over time is left out.",
+            "subtitle": "Where each team's XP came from, not counting the passive XP both teams get over time.",
             "earnedXp": "Earned XP",
             "source": "Source",
             "ally": "Your team",
@@ -599,7 +599,7 @@
         "buildCopied": "Copied",
         "timeline": {
             "title": "Timeline",
-            "subtitle": "The whole game, beat by beat: fights, objectives, structures, camps and chat for both teams. The level row shows which team hit each talent tier first, and by how much.",
+            "subtitle": "Fights, objectives, structures, camps and chat for both teams, from start to end. The level row shows which team reached each talent tier first, and by how much.",
             "side": {
                 "ally": "Your team",
                 "enemy": "Enemy team"
@@ -716,7 +716,7 @@
         },
         "chatSummary": {
             "title": "What was said",
-            "subtitle": "What got typed this game, sized by how often.",
+            "subtitle": "Words typed in chat this game. The bigger the word, the more often it was said.",
             "times": "{count, plural, one {# time} other {# times}}",
             "ally": "Your team",
             "enemy": "Enemy",
@@ -734,7 +734,7 @@
         },
         "rolePerformances": {
             "title": "Role performances",
-            "subtitle": "Heroes score out of 100, measured stat by stat against the best in their role on either team, in this game only. Some stats weigh more than others, as indicated by their weight. Sides under 3 points apart are even.",
+            "subtitle": "Heroes score out of 100, measured stat by stat against the best in their role on either team, in this game only. Some stats count more than others, shown by their weight. Sides less than 3 points apart are even.",
             "averaged": "Averaged per hero",
             "averagedHint": "{ally} vs {enemy} in this role, so each side's score is the average of its heroes. Open the row to see every hero's own score.",
             "onlyOne": "{side, select, ally {Only your team had one} other {Only the enemy had one}}: <stats></stats>.",
@@ -785,7 +785,7 @@
         },
         "deathMap": {
             "title": "Deaths on the map",
-            "subtitle": "Every death in this game, mapped for both teams. Drag the slider under the map to focus on the game up to that point.",
+            "subtitle": "Every death in this game, for both teams. Drag the slider under the map to only show deaths up to that point.",
             "layer": "Map level",
             "surface": "Surface",
             "mines": "Mines",
@@ -892,7 +892,7 @@
         "footer": "Fan-made, not affiliated",
         "licenses": {
             "title": "Built with open source",
-            "app": "SymbioteGG is free software under the <link>{license}</link>. It stands on {count, plural, one {# package} other {# packages}}, each under its own license.",
+            "app": "SymbioteGG is free software under the <link>{license}</link>. It's built on {count, plural, one {# package} other {# packages}}, each under its own license.",
             "search": {
                 "label": "Package or license",
                 "placeholder": "Search packages",
