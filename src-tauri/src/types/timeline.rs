@@ -27,7 +27,7 @@ pub struct XpBreakdown {
 }
 
 /// What happened over a game, read from its event rows. Events before the gates
-/// opened are left out.
+/// opened are left out, except chat.
 #[derive(Debug, Default, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Timeline {
@@ -43,6 +43,17 @@ pub struct Timeline {
     /// The deaths grouped into fights, in time order.
     pub fights: Vec<Fight>,
     pub milestones: Vec<Milestone>,
+    pub chat: Vec<ChatMessage>,
+}
+
+/// A message sent to the sender's team. Negative times were sent before the gates opened.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ChatMessage {
+    pub time: f64,
+    pub team: u8,
+    pub sender: u8,
+    pub text: String,
 }
 
 /// Deaths close enough in time and on the map to be one fight.

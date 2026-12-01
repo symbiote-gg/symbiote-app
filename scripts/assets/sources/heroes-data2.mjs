@@ -10,8 +10,8 @@ import {
 } from "../facts.mjs";
 import { fetchOk, sha256, untarJson } from "../io.mjs";
 
-// Replays carry the map name in the language of the recording client, so map
-// names of every locale resolve to the same map.
+// Replays carry map names and chat in the language of the recording or sending
+// client, so map names and emoticon aliases of every locale are kept.
 const LOCALES = [
     "dede",
     "enus",
@@ -43,18 +43,29 @@ export async function load({ repo, version, locale, sha256: expected }) {
         { items: heroes },
         { items: awards },
         { items: maps },
-        { items: strings },
-        ...mapStrings
+        { items: emoticons },
+        ...localeStrings
     ] = await untarJson(archive, [
         `herodata_${build}.json`,
         `matchawarddata_${build}.json`,
         `mapdata_${build}.json`,
-        `gamestrings_${build}_${locale}.json`,
+        `emoticondata_${build}.json`,
+        ...LOCALES.map((l) => `gamestrings_${build}_${l}.json`),
         ...LOCALES.map((l) => `gamestrings_mapdata_${build}_${l}.json`),
     ]);
+    const gameStrings = localeStrings
+        .slice(0, LOCALES.length)
+        .map(({ items }) => items);
+    const mapStrings = localeStrings.slice(LOCALES.length);
+    const strings = gameStrings[LOCALES.indexOf(locale)];
     const mapNames = Object.fromEntries(
         LOCALES.map((l, i) => [l, mapStrings[i].items.map.name]),
     );
+    // Chat carries emoticon aliases in the language of the sender's client.
+    const localizedAliases = (id) =>
+        gameStrings.flatMap(
+            (items) => items.emoticon?.localizedAliases?.[id] ?? [],
+        );
 
     return {
         heroes: Object.entries(heroes).map(([id, hero]) => ({
@@ -75,6 +86,24 @@ export async function load({ repo, version, locale, sha256: expected }) {
             name: plain(strings.matchAward.scoreScreenName[key]) ?? key,
             description: plain(strings.matchAward.scoreScreenDescription[key]),
             icon: awardIcon(award),
+        })),
+        emoticons: Object.entries(emoticons).map(([id, emoticon]) => ({
+            id,
+            aliases: [
+                ...new Set([
+                    ...(emoticon.universalAliases ?? []),
+                    ...localizedAliases(id),
+                ]),
+            ],
+            caseSensitive: Boolean(emoticon.isCaseSensitive),
+            // Animated ones point at an .apng; their PNG sheet has the frames.
+            image: emoticon.animation?.texture ?? emoticon.image ?? null,
+            sheet: emoticon.animation
+                ? {
+                      columns: emoticon.animation.columns,
+                      rows: emoticon.animation.rows,
+                  }
+                : null,
         })),
         maps: Object.entries(maps).map(([key, map]) => ({
             id: map.normalizedId,

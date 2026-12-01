@@ -1,12 +1,13 @@
 import type { Glyph } from "./map-events";
 
-export type Filter = "fights" | "objectives" | "structures" | "camps";
+export type Filter = "fights" | "objectives" | "structures" | "camps" | "chat";
 
 export const FILTERS: Filter[] = [
     "fights",
     "objectives",
     "structures",
     "camps",
+    "chat",
 ];
 
 export const STORAGE_KEY = "timeline.filters";
@@ -17,4 +18,5 @@ export const FILTER_GLYPHS: Record<Filter, Glyph> = {
     objectives: "layers",
     structures: "castle",
     camps: "tent",
+    chat: "chat",
 };

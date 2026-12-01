@@ -1,6 +1,7 @@
-// Fetches hero, talent, award and map facts and images from pinned HeroesToolChest
-// data versions and images commit, and the minimaps, at build time. Assets
-// are never committed: outputs live in gitignored folders.
+// Fetches hero, talent, award and map facts and images, and the chat emoticons,
+// from pinned HeroesToolChest data versions and images commit, and the
+// minimaps, at build time. Assets are never committed: outputs live in
+// gitignored folders.
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import process from "node:process";
@@ -14,6 +15,7 @@ import { ACCENT_OVERRIDES } from "./assets/accents.mjs";
 import {
     ASSETS_DIR,
     DATA_DIR,
+    EMOTICONS,
     IMAGE,
     MANIFEST,
     MINIMAPS,
@@ -87,6 +89,9 @@ const IMAGES = [
     },
 ];
 
+// Chat emoticons, capped at 64px and never upscaled: shown at 20px, so HiDPI stays sharp.
+const EMOTICON_IMAGES = { category: "emoticons", size: [64, 64] };
+
 // Pins fully determine upstream content, so outputs only go stale when the pins
 // or this script change, or when an output was deleted.
 async function isUpToDate(pins, source) {
@@ -101,6 +106,7 @@ async function isUpToDate(pins, source) {
     const outputs = [
         ...IMAGES.map(({ kind }) => join(DATA_DIR, `${kind}.json`)),
         MINIMAPS,
+        EMOTICONS,
         ...Object.keys(manifest.files).map((file) => join(ASSETS_DIR, file)),
     ];
     for (const output of outputs) {
@@ -116,6 +122,46 @@ async function clearStaleAssets(pins) {
     if (JSON.stringify(previous?.pins) !== JSON.stringify(pins)) {
         await rm(ASSETS_DIR, { recursive: true, force: true });
     }
+}
+
+// Downloads the emoticon images and writes the alias lookup chat text resolves
+// against: aliases point into `files`, lowercased unless case sensitive. The
+// classic smileys (`:)`) have no image upstream, so they stay text.
+async function fetchEmoticons(emoticons) {
+    const [width, height] = EMOTICON_IMAGES.size;
+    const frames = new Map(
+        emoticons
+            .filter((emoticon) => emoticon.sheet)
+            .map((emoticon) => [emoticon.image, emoticon.sheet]),
+    );
+    const { hashes, missing } = await downloadImages(
+        PINS.heroesImages,
+        EMOTICON_IMAGES.category,
+        emoticons.map((emoticon) => emoticon.image),
+        { width, height, frames },
+    );
+    if (missing.length) {
+        console.log(`missing emoticons: ${missing.join(", ")}`);
+    }
+
+    const indices = new Map();
+    const aliases = {};
+    for (const emoticon of emoticons) {
+        if (!emoticon.image || missing.includes(emoticon.image)) continue;
+
+        const file = webp(emoticon.image);
+        if (!indices.has(file)) indices.set(file, indices.size);
+        const index = indices.get(file);
+
+        for (const alias of emoticon.aliases) {
+            const key = emoticon.caseSensitive ? alias : alias.toLowerCase();
+            aliases[key] ??= index;
+        }
+    }
+
+    const files = [...indices.keys()];
+    await writeJson(EMOTICONS, { files, aliases });
+    return { hashes, count: files.length };
 }
 
 async function main() {
@@ -135,6 +181,7 @@ async function main() {
                     ],
                 ),
             ),
+            [EMOTICON_IMAGES.category]: EMOTICON_IMAGES.size,
         },
     };
     const source = await hashTree(SOURCES);
@@ -209,6 +256,10 @@ async function main() {
     if (unknown.length) {
         throw new Error(`accent overrides for unknown heroes: ${unknown}`);
     }
+
+    const emoticons = await fetchEmoticons(facts.emoticons);
+    Object.assign(files, emoticons.hashes);
+    summary.push(`${emoticons.count} emoticons`);
 
     const minimaps = await fetchMinimaps(PINS.minimaps);
     Object.assign(files, minimaps.hashes);

@@ -21,6 +21,8 @@ interface BookendsProps {
     onPointerEnter: (e: PointerEvent<HTMLButtonElement>) => void;
     onPointerLeave: () => void;
     onPopoverEnter: () => void;
+    /** Where the axis sits; the track's level axis by default. */
+    top?: number | string;
 }
 
 export function Bookends({
@@ -31,6 +33,7 @@ export function Bookends({
     onPointerEnter,
     onPointerLeave,
     onPopoverEnter,
+    top = AXIS,
 }: BookendsProps) {
     const t = useTranslations("replay.timeline");
     const [start, setStart] = useState<HTMLButtonElement | null>(null);
@@ -44,7 +47,7 @@ export function Bookends({
 
     return (
         <>
-            <span className={styles.axis} style={{ top: AXIS }} />
+            <span className={styles.axis} style={{ top }} />
             <button
                 ref={setStart}
                 type="button"
@@ -55,7 +58,7 @@ export function Bookends({
                 className={classNames(styles.bookend, sideClass(null), {
                     [styles.open]: open === "start",
                 })}
-                style={{ left: 0, top: AXIS }}
+                style={{ left: 0, top }}
                 onPointerEnter={onPointerEnter}
                 onPointerLeave={onPointerLeave}
             >
@@ -71,7 +74,7 @@ export function Bookends({
                 className={classNames(styles.bookend, sideClass(winner), {
                     [styles.open]: open === "end",
                 })}
-                style={{ left: "100%", top: AXIS }}
+                style={{ left: "100%", top }}
                 onPointerEnter={onPointerEnter}
                 onPointerLeave={onPointerLeave}
             >

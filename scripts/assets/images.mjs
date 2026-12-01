@@ -19,7 +19,14 @@ export async function downloadImages(
     pin,
     category,
     names,
-    { width, height, lossless = false, fallback, center = false },
+    {
+        width,
+        height,
+        lossless = false,
+        fallback,
+        center = false,
+        frames = new Map(),
+    },
 ) {
     const unique = [...new Set(names.filter(Boolean))];
     const queue = unique.filter((name) => SAFE_NAME.test(name));
@@ -51,6 +58,18 @@ export async function downloadImages(
                 // square, so uneven margins in the source don't offset it.
                 const image = sharp(Buffer.from(await res.arrayBuffer()));
                 if (center) image.trim();
+
+                // An animation sheet keeps only its first frame, top left.
+                const sheet = frames.get(name);
+                if (sheet) {
+                    const meta = await image.metadata();
+                    image.extract({
+                        left: 0,
+                        top: 0,
+                        width: Math.floor(meta.width / sheet.columns),
+                        height: Math.floor(meta.height / sheet.rows),
+                    });
+                }
 
                 await image
                     .resize(width, height, {

@@ -492,7 +492,7 @@
             "stayedInLost": "spent in {count} lost fights before dying.",
             "deathsPunished": "were followed by the enemy taking a structure or objective.",
             "timeDead": "{percent}% of the game spent waiting to respawn.",
-            "fightRecord": "{variant, select, tank {that opened with you there were won.} other {you fought in were won.}}{lostBehind, plural, =0 {} other { # of the losses started with your team a talent tier behind.}}",
+            "fightRecord": "{variant, select, tank {that opened with you there were won.} other {you fought in were won.}}{lostBehind, plural, =0 {} other { # lost with your team a talent tier behind.}}",
             "missedFights": "happened with you nowhere near the kills.",
             "allFights": "you were around for every single one.",
             "stolenCamps": "by the enemy on your side of the map.",
@@ -599,7 +599,7 @@
         "buildCopied": "Copied",
         "timeline": {
             "title": "Timeline",
-            "subtitle": "The whole game, beat by beat: fights, objectives, structures and camps for both teams. The level row shows which team hit each talent tier first, and by how much.",
+            "subtitle": "The whole game, beat by beat: fights, objectives, structures, camps and chat for both teams. The level row shows which team hit each talent tier first, and by how much.",
             "side": {
                 "ally": "Your team",
                 "enemy": "Enemy team"
@@ -611,7 +611,8 @@
                 "objectives": "Objectives",
                 "structures": "Structures",
                 "camps": "Camps",
-                "me": "Me"
+                "me": "Me",
+                "chat": "Chat"
             },
             "empty": {
                 "filtered": "Nothing selected"
@@ -705,7 +706,13 @@
             "heldFor": "Held {seconds}s",
             "duelDead": "dead",
             "duelPush": "{push, select, strong {Strong push} solid {Solid push} other {Weak push}}",
-            "duelPower": "power {value}%"
+            "duelPower": "power {value}%",
+            "chat": {
+                "label": "Chat",
+                "burstLabel": "{time}, {count, plural, one {# message} other {# messages}}",
+                "title": "Chat",
+                "beforeGates": "Before gates"
+            }
         },
         "rolePerformances": {
             "title": "Role performances",

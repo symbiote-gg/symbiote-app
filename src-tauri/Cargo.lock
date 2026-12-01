@@ -1792,9 +1792,9 @@ dependencies = [
 
 [[package]]
 name = "hots-replay-parser"
-version = "0.7.0"
+version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8e18d85354b5adb0b13c83cd415ccab699562d82f587711ace9d2741df2baae8"
+checksum = "6f504b8eff40f2ab4da154871b55d505c0353f184dc371574c58a07d54b9a9b0"
 dependencies = [
  "bzip2",
  "flate2",

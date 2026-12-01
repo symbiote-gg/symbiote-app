@@ -33,7 +33,9 @@ export async function load({ repo, commit, version, locale }) {
             talent.isPassive ? "True" : "False",
         ].join("|");
 
+    // Emoticons come from heroes-data2 only.
     return {
+        emoticons: [],
         heroes: Object.entries(heroes).map(([id, hero]) => ({
             id,
             name: strings.unit.name[id] ?? id,

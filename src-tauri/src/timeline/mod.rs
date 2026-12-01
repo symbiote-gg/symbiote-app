@@ -14,7 +14,9 @@ use hots_replay_parser::summary::Lane;
 use serde::de::DeserializeOwned;
 use serde::Deserialize;
 
-use crate::types::timeline::{Camp, Death, RawEvent, Structure, Timeline, XpBreakdown};
+use crate::types::timeline::{
+    Camp, ChatMessage, Death, RawEvent, Structure, Timeline, XpBreakdown,
+};
 use maps::{MapData, MapRow};
 
 const KEEP_UNIT: &str = "TownTownHallL3";
@@ -29,6 +31,12 @@ struct DeathData {
     allies_nearby: Option<u8>,
     #[serde(default)]
     near_players: Vec<u8>,
+}
+
+#[derive(Deserialize)]
+struct ChatData {
+    player_id: u8,
+    text: String,
 }
 
 #[derive(Deserialize)]
@@ -76,6 +84,17 @@ pub fn build(rows: Vec<RawEvent>, duration: f64) -> Timeline {
         match kind.as_str() {
             // Map events keep theirs: their maps look across all of a kind's events.
             "death" | "team_level" | "xp" | "camp_capture" | "structure_death" if time < 0.0 => {}
+            "chat" => {
+                let (Some(team), Some(chat)) = (team, parse::<ChatData>(&kind, data.0)) else {
+                    continue;
+                };
+                timeline.chat.push(ChatMessage {
+                    time,
+                    team,
+                    sender: chat.player_id,
+                    text: chat.text,
+                });
+            }
             "death" => {
                 let Some(death) = parse::<DeathData>(&kind, data.0) else {
                     continue;
@@ -277,6 +296,26 @@ mod tests {
         assert!(timeline.structures[0].keep);
         assert_eq!(timeline.levels[0], [(0.0, 1)]);
         assert_eq!(timeline.levels[1], [(0.0, 1), (60.0, 2)]);
+    }
+
+    #[test]
+    fn reads_chat_including_before_the_gates() {
+        let chat = |time, team, player_id, text| {
+            row(
+                "chat",
+                time,
+                Some(team),
+                json!({ "player_id": player_id, "text": text }),
+            )
+        };
+        let timeline = build(vec![chat(-20.0, 0, 3, "tank?"), chat(120.0, 1, 7, "gg")]);
+
+        assert_eq!(timeline.chat.len(), 2);
+        assert_eq!(timeline.chat[0].time, -20.0);
+        assert_eq!(timeline.chat[0].sender, 3);
+        assert_eq!(timeline.chat[1].team, 1);
+        assert_eq!(timeline.chat[1].text, "gg");
+        assert!(timeline.objectives.is_empty());
     }
 
     #[test]

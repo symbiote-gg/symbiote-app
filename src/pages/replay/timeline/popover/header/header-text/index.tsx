@@ -9,7 +9,7 @@ export interface HeaderTextProps {
     title: ReactNode;
     tag?: ReactNode;
     tagClassName?: string;
-    meta: ReactNode;
+    meta?: ReactNode;
     metaEnd?: ReactNode;
 }
 
@@ -38,16 +38,18 @@ export function HeaderText({
                     </Typography>
                 )}
             </div>
-            <div className={styles.headerMeta}>
-                <Typography size="xs" variant="tertiary" mono>
-                    {meta}
-                </Typography>
-                {metaEnd && (
-                    <Typography size="xs" variant="tertiary" noWrap>
-                        {metaEnd}
+            {(meta || metaEnd) && (
+                <div className={styles.headerMeta}>
+                    <Typography size="xs" variant="tertiary" mono>
+                        {meta}
                     </Typography>
-                )}
-            </div>
+                    {metaEnd && (
+                        <Typography size="xs" variant="tertiary" noWrap>
+                            {metaEnd}
+                        </Typography>
+                    )}
+                </div>
+            )}
         </div>
     );
 }

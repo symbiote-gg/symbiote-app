@@ -10,10 +10,12 @@ import { useHiddenFilters } from "@/hooks/useHiddenFilters";
 import { useMeFilter } from "@/hooks/useMeFilter";
 import { useTimelineText } from "@/hooks/useTimelineText";
 import { Card, CardHeader } from "@/ui";
+import { chatBursts } from "@/utils/timeline/chat";
 import { FILTERS, type Filter } from "@/utils/timeline/filters";
 import { levelCurves } from "@/utils/timeline/levels";
 import { buildMarkers, involves } from "@/utils/timeline/markers";
-import type { Marker } from "@/utils/timeline/types";
+import type { Marker, Side } from "@/utils/timeline/types";
+import { ChatLane } from "./chat-lane";
 import { Filters } from "./filters";
 import { Track } from "./track";
 
@@ -42,9 +44,15 @@ export function Timeline({
     const [me, toggleMe] = useMeFilter();
     const [selected, setSelected] = useState<Marker | null>(null);
 
+    const winner: Side = ownerWin === null ? null : ownerWin ? "ally" : "enemy";
+
     const markers = useMemo(
         () => buildMarkers(timeline, allyTeam),
         [timeline, allyTeam],
+    );
+    const bursts = useMemo(
+        () => chatBursts(timeline.chat, allyTeam),
+        [timeline.chat, allyTeam],
     );
     const curves = useMemo(
         () => levelCurves(timeline.levels, allyTeam),
@@ -57,16 +65,17 @@ export function Timeline({
             objectives: 0,
             structures: 0,
             camps: 0,
+            chat: timeline.chat.length,
         };
         for (const marker of markers) counts[marker.filter]++;
         return counts;
-    }, [markers]);
+    }, [markers, timeline.chat.length]);
 
-    const disabled = new Set<Filter>(
-        markers.some((marker) => marker.filter === "objectives")
-            ? []
-            : ["objectives"],
-    );
+    const disabled = new Set<Filter>();
+    if (!markers.some((marker) => marker.filter === "objectives"))
+        disabled.add("objectives");
+    if (bursts.length === 0) disabled.add("chat");
+
     const shown = (filter: Filter) =>
         !hidden.has(filter) && !disabled.has(filter);
     const visible = markers.filter((marker) => shown(marker.filter));
@@ -117,18 +126,26 @@ export function Timeline({
                         players={players}
                         allyTeam={allyTeam}
                         highlightSlot={me ? ownerSlot : null}
-                        winner={
-                            ownerWin === null
-                                ? null
-                                : ownerWin
-                                  ? "ally"
-                                  : "enemy"
-                        }
+                        winner={winner}
                         text={text}
                         selectedId={selected?.id ?? null}
                         empty={FILTERS.every((filter) => !shown(filter))}
                         onSelect={setSelected}
-                    />
+                    >
+                        {shown("chat") && (
+                            <ChatLane
+                                bursts={bursts}
+                                duration={duration}
+                                roster={{
+                                    players,
+                                    allyTeam,
+                                    highlightSlot: me ? ownerSlot : null,
+                                }}
+                                text={text}
+                                winner={winner}
+                            />
+                        )}
+                    </Track>
                 </div>
             </div>
         </Card>

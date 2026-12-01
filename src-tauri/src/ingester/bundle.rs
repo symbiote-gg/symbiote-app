@@ -3,7 +3,9 @@ use std::path::Path;
 
 use chrono::DateTime;
 use heck::ToSnakeCase;
-use hots_replay_parser::summary::{GameMode, ReplaySummary};
+use hots_replay_parser::decode::decode_replay_with;
+use hots_replay_parser::summary::{chat_messages, ChatMessage, GameMode, ReplaySummary};
+use hots_replay_parser::{ReplayFiles, Sections};
 use indexmap::IndexMap;
 use serde::Serialize;
 use serde_json::Value;
@@ -111,7 +113,7 @@ pub(super) fn build_bundle(
     seeded: &SeededHeroes,
     maps: &SeededMaps,
 ) -> Result<NewReplayBundle> {
-    let summary = hots_replay_parser::summarize_replay(path)?;
+    let (summary, chat) = parse(path)?;
 
     let owner_toon = owner_toon(path).ok_or_else(|| {
         Error::InvalidReplay(format!(
@@ -201,13 +203,29 @@ pub(super) fn build_bundle(
         heroes,
         players,
         replay_players,
-        events: events(&summary)?,
+        events: events(&summary, &chat)?,
         owner_party: party_toons(
             owner.party,
             summary.players.iter().map(|p| (p.party, player_toon(p))),
         ),
         refreshes: None,
     })
+}
+
+/// Summarizes the replay at `path` and reads both teams' chat, extracting the file once.
+fn parse(
+    path: &Path,
+) -> std::result::Result<(ReplaySummary, Vec<ChatMessage>), hots_replay_parser::Error> {
+    let files = ReplayFiles::open_with(
+        path,
+        Sections {
+            game_events: true,
+            ..Sections::SUMMARY
+        },
+    )?;
+    let summary = decode_replay_with(&files, Sections::SUMMARY)?.summary()?;
+    let chat = chat_messages(&files, &summary)?;
+    Ok((summary, chat))
 }
 
 /// Returns the toons of the players in premade `party`, or none for a solo player.
@@ -322,10 +340,10 @@ fn remove(value: &mut Value, pointer: &str) {
 }
 
 /// Flattens the summary's timeline (deaths, levels, XP, camps, structures and map
-/// events) into event rows, keyed by kind and team.
+/// events) and the chat into event rows, keyed by kind and team.
 ///
 /// Map events use their snake_cased name as kind.
-fn events(summary: &ReplaySummary) -> Result<Vec<NewEvent>> {
+fn events(summary: &ReplaySummary, chat: &[ChatMessage]) -> Result<Vec<NewEvent>> {
     /// `strip` lists, as JSON pointers, the keys of `data` left out besides its
     /// gameloop and team, which have their own columns.
     fn event(
@@ -403,6 +421,15 @@ fn events(summary: &ReplaySummary) -> Result<Vec<NewEvent>> {
             map_event,
             // Kept as the kind, and timed by the gameloop.
             &["/name", "/fixed/GameTime"],
+        )?);
+    }
+    for message in chat {
+        events.push(event(
+            "chat",
+            message.gameloop,
+            Some(message.team),
+            message,
+            &["/game_time"],
         )?);
     }
     Ok(events)

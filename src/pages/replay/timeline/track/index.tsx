@@ -4,6 +4,7 @@ import {
     type KeyboardEvent,
     type MouseEvent,
     type PointerEvent,
+    type ReactNode,
     type RefObject,
     useEffect,
     useRef,
@@ -64,6 +65,8 @@ interface TrackProps {
     text: TimelineText;
     selectedId: string | null;
     empty: boolean;
+    /** Rows drawn under the track, above its times. */
+    children?: ReactNode;
     onSelect: (marker: Marker | null) => void;
 }
 
@@ -78,6 +81,7 @@ export function Track({
     text,
     selectedId,
     empty,
+    children,
     onSelect,
 }: TrackProps) {
     const t = useTranslations("replay.timeline");
@@ -282,6 +286,7 @@ export function Track({
                     />
                 )}
             </div>
+            {children}
             <AxisTimes duration={duration} text={text} />
         </>
     );

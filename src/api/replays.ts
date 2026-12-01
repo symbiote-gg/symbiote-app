@@ -196,6 +196,14 @@ export type TimelineStructure = {
     killingBlow: number | null;
 };
 
+/** A message sent to the sender's team. Negative times were sent before the gates opened. */
+export type TimelineChat = {
+    time: number;
+    team: number;
+    sender: number;
+    text: string;
+};
+
 export type TimelineCamp = {
     time: number;
     team: number | null;
@@ -299,6 +307,7 @@ export type Timeline = {
     objectives: Objective[];
     fights: TimelineFight[];
     milestones: Milestone[];
+    chat: TimelineChat[];
 };
 
 /** How a game went for its winner. */

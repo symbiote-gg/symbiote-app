@@ -119,5 +119,9 @@ export function mergeFacts(versions) {
         talents,
         awards: merge("awards", (award) => award.id),
         maps: merge("maps", (map) => map.id),
+        // Every version carries the full set, so the newest one stands alone.
+        emoticons:
+            versions.findLast((facts) => facts.emoticons.length)?.emoticons ??
+            [],
     };
 }

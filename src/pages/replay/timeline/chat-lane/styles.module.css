@@ -1,0 +1,99 @@
+@reference "@/index.css";
+
+/* Tall enough for an icon and its count badge at camp distance on each side of the line. */
+.lane {
+    @apply relative h-20;
+}
+
+.stem {
+    @apply pointer-events-none absolute w-0 -translate-x-1/2 border-l-[1.5px] border-dotted border-side transition-colors;
+}
+
+/* Color, not opacity, like the track's stems: WebKit repaints a faded stem a pixel off. */
+.stem.dimmed {
+    @apply border-side/35 opacity-100;
+}
+
+.burst {
+    @apply absolute z-10 flex size-6 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-side bg-side-soft text-side outline-none transition-opacity;
+}
+
+.burst:hover,
+.burst.selected {
+    @apply z-15;
+}
+
+.burst:focus-visible {
+    @apply z-15 outline-3 outline-offset-2 outline-primary-text;
+}
+
+.burst.selected {
+    @apply outline-2 outline-offset-2 outline-fg/60;
+}
+
+.burst.mine {
+    box-shadow:
+        0 0 0 2px var(--color-surface),
+        0 0 0 4px var(--color-primary);
+}
+
+.dimmed {
+    @apply dimmed;
+}
+
+.dimmed:hover,
+.dimmed:focus-visible,
+.dimmed.selected {
+    @apply opacity-100;
+}
+
+.icon {
+    @apply size-3.5;
+}
+
+.count {
+    @apply absolute -top-1.5 -right-1.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full border bg-surface-2 px-0.5 font-mono text-[9px] leading-none border-side text-side;
+}
+
+.popover {
+    @apply flex max-h-[min(32rem,var(--popover-max-height))] w-max max-w-[min(28rem,calc(100vw-16px))] min-w-80 flex-col gap-3 overflow-hidden;
+}
+
+.head {
+    @apply flex shrink-0 flex-col gap-3;
+}
+
+/* Left padding keeps portrait rings unclipped; the right one is the popover's, so the scrollbar sits there instead of over the times. */
+.runs {
+    @apply -mr-3 -ml-1 flex min-h-0 flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto py-0.5 pr-3 pl-1;
+}
+
+.run {
+    @apply grid grid-cols-[auto_1fr] gap-x-3;
+}
+
+.runBody {
+    @apply flex min-w-0 flex-col gap-1.5;
+}
+
+.runHead {
+    @apply flex min-w-0 items-baseline gap-2;
+}
+
+.message {
+    @apply flex w-full items-center gap-3;
+}
+
+.bubble {
+    @apply min-w-0 rounded-md border border-side/30 bg-side/10 px-3 py-1 wrap-break-word;
+}
+
+/* One column at the right edge, so times scan top to bottom. */
+.time {
+    @apply ml-auto shrink-0;
+}
+
+/* Fills the text line; the files are ~32px tall, sharp on HiDPI. */
+.emoticon {
+    @apply inline-block h-5 w-auto align-middle;
+}

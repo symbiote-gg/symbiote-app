@@ -6,6 +6,7 @@ export type Glyph =
     | "bug"
     | "cart"
     | "castle"
+    | "chat"
     | "coins"
     | "crosshair"
     | "crown"
