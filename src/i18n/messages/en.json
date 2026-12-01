@@ -714,6 +714,24 @@
                 "beforeGates": "Before gates"
             }
         },
+        "chatSummary": {
+            "title": "What was said",
+            "subtitle": "What got typed this game, sized by how often.",
+            "times": "{count, plural, one {# time} other {# times}}",
+            "ally": "Your team",
+            "enemy": "Enemy",
+            "messages": "{count, plural, one {message} other {messages}}",
+            "mostTalkative": "Most talkative",
+            "talkative": "{hero}, {count, plural, one {# message} other {# messages}}",
+            "busiest": "Busiest moment",
+            "burst": "{count} {side, select, ally {ally} other {enemy}} {count, plural, one {message} other {messages}}",
+            "bothSaid": "Both teams said"
+        },
+        "chatSenders": {
+            "title": "Who talked",
+            "subtitle": "Messages each player sent this game.",
+            "silent": "No messages"
+        },
         "rolePerformances": {
             "title": "Role performances",
             "subtitle": "Heroes score out of 100, measured stat by stat against the best in their role on either team, in this game only. Some stats weigh more than others, as indicated by their weight. Sides under 3 points apart are even.",

@@ -1,0 +1,49 @@
+@reference "@/index.css";
+
+.root {
+    @apply @container self-stretch;
+}
+
+.body {
+    @apply flex flex-1 flex-col gap-4 px-gutter pb-6;
+}
+
+.cloudArea {
+    @apply flex flex-1 items-center;
+}
+
+.cloudFrame {
+    @apply relative my-4 w-full;
+}
+
+.cloud {
+    @apply absolute top-0 left-0 origin-top-left font-semibold text-fg;
+}
+
+.phrase {
+    @apply absolute w-max leading-tight whitespace-nowrap;
+}
+
+.phrase img {
+    @apply size-[1.1em] object-contain;
+}
+
+.side {
+    @apply text-side;
+}
+
+.panel {
+    @apply grid grid-cols-2 gap-3 @3xl:grid-cols-4;
+}
+
+.wide {
+    @apply col-span-full;
+}
+
+.allyTone {
+    --tone: var(--color-team-blue);
+}
+
+.enemyTone {
+    --tone: var(--color-team-red);
+}

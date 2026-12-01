@@ -4,7 +4,7 @@ import { useTranslations } from "use-intl";
 
 import { TeamPortrait } from "@/components";
 import type { TimelineText } from "@/hooks/useTimelineText";
-import { Popover, Typography, sideClass } from "@/ui";
+import { Popover, type PopoverPlacement, Typography, sideClass } from "@/ui";
 import { type ChatBurst, chatRuns } from "@/utils/timeline/chat";
 import type { Emoticons } from "@/utils/timeline/emoticons";
 import { type Roster, playerOf } from "@/utils/timeline/roster";
@@ -20,6 +20,8 @@ interface ChatPopoverProps {
     roster: Roster;
     text: TimelineText;
     anchor: HTMLElement | null;
+    /** Defaults to away from the axis: above for allies, below for enemies. */
+    placement?: PopoverPlacement;
     onPointerEnter: () => void;
     onPointerLeave: (e: PointerEvent<HTMLElement>) => void;
 }
@@ -31,6 +33,7 @@ export function ChatPopover({
     roster,
     text,
     anchor,
+    placement,
     onPointerEnter,
     onPointerLeave,
 }: ChatPopoverProps) {
@@ -42,7 +45,7 @@ export function ChatPopover({
     return (
         <Popover
             anchor={anchor}
-            placement={burst.side === "ally" ? "top" : "bottom"}
+            placement={placement ?? (burst.side === "ally" ? "top" : "bottom")}
             role="dialog"
             aria-label={label}
             className={styles.popover}

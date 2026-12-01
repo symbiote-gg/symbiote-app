@@ -1,6 +1,7 @@
 import { ChartScatter } from "lucide-react";
 import { useTranslations } from "use-intl";
 
+import { usePlotWidth } from "@/hooks/usePlotWidth";
 import { Card, CardHeader, Skeleton } from "@/ui";
 import {
     MIN_GAMES,
@@ -12,7 +13,6 @@ import {
     swarm,
 } from "./swarm";
 import { TierBars } from "./tier-bars";
-import { usePlotWidth } from "./use-plot-width";
 
 import styles from "./styles.module.css";
 

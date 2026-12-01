@@ -2,9 +2,9 @@ import classNames from "classnames";
 import { useFormatter } from "use-intl";
 
 import type { ReplayPlayerDetail } from "@/api/replays";
+import { SidePortrait } from "@/components";
 import { Typography } from "@/ui";
 import type { TeamSide } from "../role-performances";
-import { SidePortrait } from "../side-portrait";
 
 import styles from "./styles.module.css";
 

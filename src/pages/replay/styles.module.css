@@ -3,3 +3,7 @@
 .main {
     @apply flex flex-col items-start gap-stack;
 }
+
+.chatRow {
+    @apply grid gap-stack self-stretch xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)];
+}

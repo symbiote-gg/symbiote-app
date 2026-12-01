@@ -4,6 +4,7 @@ import { useTranslations } from "use-intl";
 
 import { profileScoreQuery } from "@/api/queries";
 import type { HeroScoreRow, ScoreScope } from "@/api/stats";
+import { usePlotWidth } from "@/hooks/usePlotWidth";
 import { Card, CardHeader, ErrorMessage } from "@/ui";
 import { Dots } from "./dots";
 import { HeroesSkeleton } from "./skeleton";
@@ -17,7 +18,6 @@ import {
     swarm,
 } from "./swarm";
 import { TierBars } from "./tier-bars";
-import { usePlotWidth } from "./use-plot-width";
 
 import styles from "./styles.module.css";
 

@@ -5,7 +5,7 @@ export interface Emoticons {
     aliases: Record<string, number>;
 }
 
-const CODE = /:[^\s:]+:/g;
+export const EMOTICON_CODE = /:[^\s:]+:/g;
 
 let loading: Promise<Emoticons> | undefined;
 
@@ -16,7 +16,7 @@ export const loadEmoticons = () =>
     ));
 
 /** Case sensitive aliases are stored as typed, the rest lowercased. */
-function lookup(emoticons: Emoticons, alias: string) {
+export function lookup(emoticons: Emoticons, alias: string) {
     const index =
         emoticons.aliases[alias] ?? emoticons.aliases[alias.toLowerCase()];
     return index === undefined
@@ -31,7 +31,7 @@ export function splitEmoticons(text: string, emoticons: Emoticons | null) {
     const parts: ChatPart[] = [];
     let rest = 0;
 
-    for (const match of text.matchAll(CODE)) {
+    for (const match of text.matchAll(EMOTICON_CODE)) {
         const emoticon = lookup(emoticons, match[0]);
         if (!emoticon) continue;
 

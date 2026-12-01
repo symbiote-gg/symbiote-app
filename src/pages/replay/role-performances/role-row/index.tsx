@@ -4,6 +4,7 @@ import { Fragment, type ReactNode, useState } from "react";
 import { useFormatter, useTranslations } from "use-intl";
 
 import type { ReplayPlayerDetail, RoleStat } from "@/api/replays";
+import { SidePortrait } from "@/components";
 import { Collapse, Typography } from "@/ui";
 import { Gap } from "../gap";
 import { Heroes } from "../heroes";
@@ -11,7 +12,6 @@ import { RoleLabel } from "../role-label";
 import type { RoleComparison, TeamSide } from "../role-performances";
 import { ScoreBar } from "../score-bar";
 import { ScoreBreakdown } from "../score-breakdown";
-import { SidePortrait } from "../side-portrait";
 
 import styles from "./styles.module.css";
 

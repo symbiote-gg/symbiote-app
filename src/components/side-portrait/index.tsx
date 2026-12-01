@@ -1,15 +1,15 @@
 import classNames from "classnames";
 
 import type { ReplayPlayerDetail } from "@/api/replays";
-import { HeroPortrait, type HeroPortraitProps } from "@/components";
 import { sideClasses } from "@/ui";
-import type { TeamSide } from "../role-performances";
+import type { Side } from "@/utils/timeline/types";
+import { HeroPortrait, type HeroPortraitProps } from "../hero-portrait";
 
 import styles from "./styles.module.css";
 
 interface SidePortraitProps {
     player: ReplayPlayerDetail;
-    side: TeamSide;
+    side: Exclude<Side, null>;
     owner: boolean;
     size: HeroPortraitProps["size"];
 }

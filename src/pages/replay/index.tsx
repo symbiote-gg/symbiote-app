@@ -6,6 +6,9 @@ import { replayQuery, standoutsQuery } from "@/api/queries";
 import type { ReplayDetail as ReplayDetailData } from "@/api/replays";
 import { BackLink, Page } from "@/components";
 import { ErrorMessage } from "@/ui";
+import { MIN_CHAT_MESSAGES } from "@/utils/timeline/chat-summary";
+import { ChatSenders } from "./chat-senders";
+import { ChatSummary } from "./chat-summary";
 import { DeathMap } from "./death-map";
 import { Header } from "./header";
 import { HeaderSkeleton } from "./header/skeleton";
@@ -92,6 +95,12 @@ export function ReplayDetail() {
                                     ]}
                                     duration={replay.duration}
                                 />
+                                <RolePerformances
+                                    performances={replay.rolePerformances}
+                                    players={replay.players}
+                                    ownerId={replay.ownerPlayerId}
+                                    ownerRole={replay.heroRole}
+                                />
                                 {!replay.eventsExpired && (
                                     <Timeline
                                         timeline={replay.timeline}
@@ -102,22 +111,6 @@ export function ReplayDetail() {
                                         ownerWin={replay.ownerWin}
                                     />
                                 )}
-                                {!replay.eventsExpired && owner && (
-                                    <KillLog
-                                        timeline={replay.timeline}
-                                        killLog={replay.killLog}
-                                        duration={replay.duration}
-                                        players={replay.players}
-                                        allyTeam={allyTeam}
-                                        owner={owner}
-                                    />
-                                )}
-                                <RolePerformances
-                                    performances={replay.rolePerformances}
-                                    players={replay.players}
-                                    ownerId={replay.ownerPlayerId}
-                                    ownerRole={replay.heroRole}
-                                />
                                 <XpSources
                                     ally={replay.teams[allyTeam]}
                                     enemy={replay.teams[1 - allyTeam]}
@@ -133,6 +126,33 @@ export function ReplayDetail() {
                                         ownerSlot={replay.ownerSlot}
                                     />
                                 )}
+                                {!replay.eventsExpired && owner && (
+                                    <KillLog
+                                        timeline={replay.timeline}
+                                        killLog={replay.killLog}
+                                        duration={replay.duration}
+                                        players={replay.players}
+                                        allyTeam={allyTeam}
+                                        owner={owner}
+                                    />
+                                )}
+                                {!replay.eventsExpired &&
+                                    replay.timeline.chat.length >=
+                                        MIN_CHAT_MESSAGES && (
+                                        <div className={styles.chatRow}>
+                                            <ChatSummary
+                                                chat={replay.timeline.chat}
+                                                players={replay.players}
+                                                allyTeam={allyTeam}
+                                            />
+                                            <ChatSenders
+                                                chat={replay.timeline.chat}
+                                                players={replay.players}
+                                                allyTeam={allyTeam}
+                                                ownerSlot={replay.ownerSlot}
+                                            />
+                                        </div>
+                                    )}
                             </>
                         )}
                     </>
