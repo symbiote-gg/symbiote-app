@@ -116,6 +116,8 @@ export function Motes({ colors = ACCENT, accent, className }: MotesProps) {
         let width = 0;
         let height = 0;
 
+        let fades: CanvasGradient[] = [];
+
         let frame = 0;
         let last = 0;
         let inView = false;
@@ -158,6 +160,15 @@ export function Motes({ colors = ACCENT, accent, className }: MotesProps) {
             }
 
             ctx.globalAlpha = 1;
+
+            // The fade lives in the canvas rather than a CSS mask: WebKitGTK drops
+            // the mask on this composited layer when a popover opens, painting it black.
+            ctx.globalCompositeOperation = "destination-in";
+            for (const gradient of fades) {
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, width, height);
+            }
+            ctx.globalCompositeOperation = "source-over";
         };
 
         const tick = (now: number) => {
@@ -192,6 +203,18 @@ export function Motes({ colors = ACCENT, accent, className }: MotesProps) {
             canvas.width = Math.round(width * dpr);
             canvas.height = Math.round(height * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            // Out from the left edge, then up from the bottom.
+            const across = ctx.createLinearGradient(0, 0, width, 0);
+            across.addColorStop(0, "rgb(0 0 0 / 0)");
+            across.addColorStop(0.25, "rgb(0 0 0 / 0.35)");
+            across.addColorStop(0.5, "rgb(0 0 0 / 1)");
+
+            const up = ctx.createLinearGradient(0, height, 0, 0);
+            up.addColorStop(0, "rgb(0 0 0 / 0)");
+            up.addColorStop(0.3, "rgb(0 0 0 / 1)");
+
+            fades = [across, up];
 
             fill();
             if (!reduce.matches) draw(0);
