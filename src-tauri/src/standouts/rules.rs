@@ -36,6 +36,8 @@ const MULTIKILL: usize = 4;
 /// Lost fights started a talent tier down worth adding to the fight record.
 const LOST_BEHIND: usize = 2;
 const VENGEANCES: usize = 2;
+/// Chat messages worth calling out: about one game in eight.
+const CHATTY: usize = 40;
 
 pub struct RuleContext<'a> {
     pub role: Option<HeroRole>,
@@ -469,6 +471,18 @@ impl Evaluation<'_> {
             ));
         }
     }
+
+    fn chatty(&mut self) {
+        let count = self.m.chat_messages;
+
+        if count >= CHATTY {
+            self.found.push(standout(
+                StandoutId::Chatty,
+                Tone::Watch,
+                count_figure(count, None),
+            ));
+        }
+    }
 }
 
 pub fn evaluate(m: &GameMetrics, ctx: &RuleContext) -> Vec<Standout> {
@@ -495,6 +509,7 @@ pub fn evaluate(m: &GameMetrics, ctx: &RuleContext) -> Vec<Standout> {
     e.longest_life();
     e.lane_pressure();
     e.stolen_camps();
+    e.chatty();
 
     // Highs and lows both: the first good standout takes the last slot over a cost.
     let good = |s: &Standout| s.tone == Tone::Good;
@@ -898,5 +913,19 @@ mod tests {
         base.vengeances_per_game = 2.0;
         let items = evaluate(&m, &ctx(Some(&base)));
         assert!(ids(&items).is_empty());
+    }
+
+    #[test]
+    fn chatty_needs_forty() {
+        let mut m = metrics::empty();
+        m.chat_messages = 39;
+        let items = evaluate(&m, &ctx(None));
+        assert!(ids(&items).is_empty());
+
+        m.chat_messages = 40;
+        let items = evaluate(&m, &ctx(None));
+        let chatty = find(&items, StandoutId::Chatty);
+        assert_eq!(chatty.figure.value, 40.0);
+        assert_eq!(chatty.tone, Tone::Watch);
     }
 }

@@ -26,6 +26,7 @@ pub enum StandoutId {
     KillStreak,
     Vengeances,
     LongestLife,
+    Chatty,
 }
 
 /// Colours the key figure: a cost, worth a look, or something done right.

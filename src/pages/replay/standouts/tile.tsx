@@ -7,6 +7,7 @@ import {
     HeartPulse,
     Hourglass,
     type LucideIcon,
+    MessagesSquare,
     ShieldAlert,
     Skull,
     Sword,
@@ -46,6 +47,7 @@ const ICONS: Record<StandoutId, LucideIcon> = {
     killStreak: Flame,
     vengeances: Sword,
     longestLife: HeartPulse,
+    chatty: MessagesSquare,
 };
 
 interface TileProps {

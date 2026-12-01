@@ -501,6 +501,7 @@
             "killStreak": "your longest run without dying.",
             "vengeances": "killing blows on enemies.",
             "longestLife": "{variant, select, deathless {the whole game, without a single death.} other {your longest time alive.}}",
+            "chatty": "sent in chat, by both teams.",
             "figure": "{count} of {total}",
             "seconds": "{value}s",
             "label": {
@@ -521,7 +522,8 @@
                 "shutdowns": "Shutdown",
                 "killStreak": "Killstreak",
                 "vengeances": "Vengeance",
-                "longestLife": "Longest life"
+                "longestLife": "Longest life",
+                "chatty": "Chatty game"
             },
             "unit": {
                 "aloneDeaths": "flagged deaths",
@@ -541,7 +543,8 @@
                 "shutdowns": "killstreak",
                 "killStreak": "takedowns",
                 "vengeances": "vengeances",
-                "longestLife": "without dying"
+                "longestLife": "without dying",
+                "chatty": "messages"
             }
         },
         "teamKills": {

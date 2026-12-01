@@ -467,7 +467,8 @@ export type StandoutId =
     | "shutdowns"
     | "killStreak"
     | "vengeances"
-    | "longestLife";
+    | "longestLife"
+    | "chatty";
 
 /** Colours the key figure: a cost, worth a look, or something done right. */
 export type StandoutTone = "bad" | "watch" | "good";

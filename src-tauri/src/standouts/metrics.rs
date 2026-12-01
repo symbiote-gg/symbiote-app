@@ -63,6 +63,8 @@ pub struct GameMetrics {
     pub multikill: usize,
     /// Killing blows on an enemy that had landed one on the owner, once per debt.
     pub vengeances: usize,
+    /// Every message in the replay, from both teams and before the gates opened too.
+    pub chat_messages: usize,
 }
 
 #[derive(Debug)]
@@ -514,6 +516,7 @@ pub fn game_metrics(
         kill_streak,
         multikill,
         vengeances,
+        chat_messages: timeline.chat.len(),
     }
 }
 
