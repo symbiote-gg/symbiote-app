@@ -8,6 +8,8 @@ import styles from "./styles.module.css";
 
 export type EmptyStateTone = "muted" | "win";
 
+export type EmptyStateSize = "md" | "sm";
+
 export interface EmptyStateProps {
     children: string;
     action?: ReactNode;
@@ -15,6 +17,8 @@ export interface EmptyStateProps {
     title?: string;
     icon?: LucideIcon;
     tone?: EmptyStateTone;
+    /** Sized for a card row rather than a page area. Only with a title. */
+    size?: EmptyStateSize;
 }
 
 export function EmptyState({
@@ -23,10 +27,11 @@ export function EmptyState({
     title,
     icon: Icon,
     tone = "muted",
+    size = "md",
 }: EmptyStateProps) {
     if (title) {
         return (
-            <div className={styles.filled}>
+            <div className={classNames(styles.filled, styles[size])}>
                 {Icon && (
                     <span className={classNames(styles.badge, styles[tone])}>
                         <Icon className={styles.glyph} aria-hidden />

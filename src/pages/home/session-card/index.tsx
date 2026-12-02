@@ -17,7 +17,7 @@ import {
     sessionBestsQuery,
     sessionRecordQuery,
 } from "@/api/queries";
-import { SessionDelta } from "@/components";
+import { BestRow, HeroTile, SessionDelta } from "@/components";
 import { useBestTiles } from "@/hooks/useBestTiles";
 import { GemIcon } from "@/pages/profile/score-card/gem";
 import {
@@ -48,8 +48,6 @@ import {
     sessionRateChange,
     winRate,
 } from "@/utils/hero-stats";
-import { BestRow } from "./best-row";
-import { HeroTile } from "./hero-tile";
 
 import styles from "./styles.module.css";
 
@@ -125,6 +123,11 @@ export function SessionCard() {
               : rated !== null
                 ? t("careerScore", { score: rated })
                 : null;
+
+    const heroScore = (heroId: number) => {
+        const row = score?.heroes.find((hero) => hero.heroId === heroId);
+        return row && { ...row, change: row.sessionChange };
+    };
 
     const beaten = sessionBests ?? [];
 
@@ -374,9 +377,7 @@ export function SessionCard() {
                                         key={hero.heroId}
                                         hero={hero}
                                         scoring={scoring}
-                                        score={score?.heroes.find(
-                                            (row) => row.heroId === hero.heroId,
-                                        )}
+                                        score={heroScore(hero.heroId)}
                                     />
                                 ))}
                             </ul>

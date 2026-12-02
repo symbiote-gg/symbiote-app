@@ -19,7 +19,7 @@ use crate::types::role_performances::RoleStat::{
 };
 use crate::types::stats::{
     GameScore, HeroScoreRow, PillarMax, ProfileScore, ScorePillar, ScorePillarId, ScorePoint,
-    ScoreStat, ScoredHero,
+    ScoreStat, ScoredHero, WindowHeroScore, WindowScore,
 };
 
 const WINDOW: usize = 50;
@@ -284,14 +284,9 @@ fn hero_rows(
     rows
 }
 
-/// Scores the owner's games against the other players in `players`: the career
-/// broken down into its parts and heroes, and the latest games' score beside it.
-/// Games ended since `session_start` are the session's.
-pub fn compute(
-    players: &[PlayerGame],
-    heroes: Vec<ScoredHero>,
-    session_start: DateTime<Utc>,
-) -> ProfileScore {
+/// The owner's games in `players` scored against every player in them, in the order
+/// played, with the baseline they were ranked on.
+fn score_owner(players: &[PlayerGame]) -> (Vec<ScoredGame>, Baseline) {
     let games: Vec<_> = players.chunk_by(|a, b| a.game_id == b.game_id).collect();
 
     let totals: Vec<_> = games.iter().map(|&game| game_totals(game)).collect();
@@ -302,7 +297,7 @@ pub fn compute(
         .collect();
     let baseline = Baseline::peers(games.iter().copied().zip(&totals), &stats);
 
-    let scored: Vec<_> = games
+    let scored = games
         .iter()
         .zip(&totals)
         .flat_map(|(game, totals)| {
@@ -312,6 +307,56 @@ pub fn compute(
                 .filter_map(move |owner| score_game(owner, owner.hero_role?, totals, baseline))
         })
         .collect();
+
+    (scored, baseline)
+}
+
+/// The owner's career score as it stood at `end` and before `start`, and what the
+/// games ended between them moved it and each hero played in them by. Every game
+/// ranks against the same players, so only the window's games move it.
+pub fn window(players: &[PlayerGame], start: DateTime<Utc>, end: DateTime<Utc>) -> WindowScore {
+    let (scored, _) = score_owner(players);
+
+    let games: Vec<&ScoredGame> = scored.iter().filter(|game| game.ended < end).collect();
+    let before: Vec<&ScoredGame> = games
+        .iter()
+        .copied()
+        .filter(|game| game.ended < start)
+        .collect();
+
+    let mut by_hero: HashMap<i64, Vec<&ScoredGame>> = HashMap::new();
+    for &game in &games {
+        by_hero.entry(game.hero_id).or_default().push(game);
+    }
+
+    let heroes = by_hero
+        .into_iter()
+        .filter(|(_, games)| games.iter().any(|game| game.ended >= start))
+        .map(|(hero_id, games)| WindowHeroScore {
+            hero_id,
+            games: games.len(),
+            score: points(mean_score(&games)),
+            change: session_change(&games, start, 1),
+        })
+        .collect();
+
+    WindowScore {
+        score: mean_points(&games),
+        previous: mean_points(&before),
+        change: session_change(&games, start, MIN_GAMES),
+        heroes,
+    }
+}
+
+/// Scores the owner's games against the other players in `players`: the career
+/// broken down into its parts and heroes, and the latest games' score beside it.
+/// Games ended since `session_start` are the session's.
+pub fn compute(
+    players: &[PlayerGame],
+    heroes: Vec<ScoredHero>,
+    session_start: DateTime<Utc>,
+) -> ProfileScore {
+    let (scored, baseline) = score_owner(players);
 
     let latest = &scored[scored.len().saturating_sub(WINDOW)..];
     let career = mean_points(&scored);
@@ -690,6 +735,37 @@ mod tests {
         let all = compute(&players, heroes(), DateTime::UNIX_EPOCH);
         assert_eq!(all.session_change, None);
         assert_eq!(all.heroes[0].session_change, None);
+    }
+
+    #[test]
+    fn a_window_moves_the_score_by_its_games_alone() {
+        let at = |timestamp| DateTime::from_timestamp(timestamp, 0).unwrap();
+        let min = MIN_GAMES as i64;
+        let mut players = games(min + 4, |id| match id {
+            id if id <= min => 10_000,
+            id if id <= min + 2 => 90_000,
+            _ => 0,
+        });
+        for player in &mut players {
+            player.timestamp = match player.game_id {
+                id if id <= min => at(1_000),
+                id if id <= min + 2 => at(10_000),
+                _ => at(20_000),
+            };
+        }
+
+        // The zero damage games after the window would pull the score down.
+        let week = window(&players, at(5_000), at(15_000));
+
+        assert!(week.change.unwrap() > 0.0);
+        assert!(week.score > week.previous);
+        assert_eq!(week.heroes.len(), 1);
+        assert_eq!(week.heroes[0].hero_id, JAINA);
+        assert_eq!(week.heroes[0].change, week.change);
+
+        let empty = window(&players, at(30_000), at(40_000));
+        assert_eq!(empty.change, None);
+        assert!(empty.heroes.is_empty());
     }
 
     #[test]

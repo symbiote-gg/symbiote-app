@@ -7,6 +7,11 @@ import {
     useTranslations,
 } from "use-intl";
 
+export const hoursAndMinutes = (secs: number) => ({
+    hours: Math.floor(secs / 3600),
+    minutes: Math.floor((secs % 3600) / 60),
+});
+
 export function formatDuration(secs: number) {
     const rounded = Math.round(secs);
     const minutes = Math.floor(rounded / 60);

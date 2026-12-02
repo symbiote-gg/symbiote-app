@@ -194,21 +194,32 @@ export const getProfileScore = (scope: ScoreScope) =>
 export type SessionHero = {
     heroId: number;
     name: string;
+    role: HeroRole | null;
     portrait: string | null;
     accent: string | null;
     games: number;
+    /** No game on the hero ended before the window, in any mode. */
+    firstTime: boolean;
     wins: number;
     losses: number;
     careerWins: number;
     careerLosses: number;
     careerSessionWins: number;
     careerSessionLosses: number;
+    /** In seconds, over the window's games. */
+    duration: number;
+    /** Over the window's games that recorded them. */
+    avgKills: number | null;
+    avgAssists: number | null;
+    avgDeaths: number | null;
 };
 
 export type SessionGame = {
     replayId: number;
     gameId: number;
     timestamp: string;
+    /** In seconds. */
+    duration: number;
     heroId: number;
     hero: string;
     portrait: string | null;
@@ -261,6 +272,43 @@ export type SessionBest = {
 
 /** Newest first. */
 export const getSessionBests = () => invoke<SessionBest[]>("get_session_bests");
+
+export type WindowHeroScore = {
+    heroId: number;
+    /** Scored on the hero up to the window's close. */
+    games: number;
+    score: number;
+    /** `null` on a hero first scored in the window. */
+    change: number | null;
+};
+
+/** The career score as it stood at a window's close and before it. */
+export type WindowScore = {
+    score: number | null;
+    previous: number | null;
+    change: number | null;
+    heroes: WindowHeroScore[];
+};
+
+/** One week of the owner's games, beside the career they add to. */
+export type WeeklyRecap = {
+    /** The career up to the week's close. `started` is the week's start. */
+    record: SessionRecord;
+    /** Left unscored in a week without games. */
+    score: WindowScore;
+    bests: SessionBest[];
+    /** Only the ones shared more than one game. */
+    teammates: Teammate[];
+    /** Over the week's games in every mode, as `record.games`. */
+    totals: CareerTotals;
+    previousGames: number;
+};
+
+/** `week` is the local Monday it starts on, as `YYYY-MM-DD`. */
+export const getWeeklyRecap = (week: string) =>
+    invoke<WeeklyRecap>("get_weekly_recap", { week });
+
+export const getPlayedWeeks = () => invoke<string[]>("get_played_weeks");
 
 export const getMostPlayedHeroes = (limit: number) =>
     invoke<MostPlayedHeroes>("get_most_played_heroes", { limit });

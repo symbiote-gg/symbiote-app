@@ -1,11 +1,12 @@
 import classNames from "classnames";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useTranslations } from "use-intl";
 
 import type { Teammate } from "@/api/stats";
 import { HeroPortrait } from "@/components";
 import { Chip, Typography, WinRate } from "@/ui";
 import { useShortDate } from "@/utils/dates";
+import { heroAccentStyle } from "@/utils/hero-accent";
 import { isJudged, winRate } from "@/utils/hero-stats";
 
 import styles from "./styles.module.css";
@@ -31,9 +32,7 @@ export function PlayerTile({ mate, bestDuo }: PlayerTileProps) {
     const rate = winRate(mate.wins, mate.losses);
     const judged = isJudged(mate.wins, mate.losses);
 
-    const accent = mate.heroAccent
-        ? ({ "--hero-accent": mate.heroAccent } as CSSProperties)
-        : undefined;
+    const accent = heroAccentStyle(mate.heroAccent);
 
     return (
         <li className={styles.root} style={accent}>

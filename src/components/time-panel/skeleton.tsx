@@ -6,12 +6,18 @@ import styles from "./styles.module.css";
 
 const STATS = ["games", "avgGame", "kda", "mvps"] as const;
 
-export function TimePanelSkeleton() {
+export interface TimePanelSkeletonProps {
+    title?: string;
+}
+
+export function TimePanelSkeleton({ title }: TimePanelSkeletonProps) {
     const t = useTranslations("career");
 
     return (
         <div className={styles.root}>
-            <Eyebrow className={styles.title}>{t("timePlayed")}</Eyebrow>
+            <Eyebrow className={styles.title}>
+                {title ?? t("timePlayed")}
+            </Eyebrow>
             <Typography display noWrap className={styles.total}>
                 <Skeleton className={styles.totalBar} />
             </Typography>

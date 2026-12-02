@@ -258,9 +258,12 @@ pub struct SessionRecord {
 pub struct SessionHero {
     pub hero_id: i64,
     pub name: String,
+    pub role: Option<HeroRole>,
     pub portrait: Option<String>,
     pub accent: Option<String>,
     pub games: i64,
+    /// No game on the hero ended before the window, in any mode.
+    pub first_time: bool,
     pub wins: i64,
     pub losses: i64,
     /// Over the games in [`ScoreScope::All`]'s modes, as on the hero page.
@@ -269,6 +272,12 @@ pub struct SessionHero {
     /// The session's games counted in the career, to tell the rate before the session.
     pub career_session_wins: i64,
     pub career_session_losses: i64,
+    /// In seconds, over the window's games.
+    pub duration: i64,
+    /// Over the window's games that recorded them.
+    pub avg_kills: Option<f64>,
+    pub avg_assists: Option<f64>,
+    pub avg_deaths: Option<f64>,
 }
 
 #[derive(Debug, FromRow, Serialize)]
@@ -277,7 +286,7 @@ pub struct SessionGame {
     pub replay_id: i64,
     pub game_id: i64,
     pub timestamp: DateTime<Utc>,
-    #[serde(skip)]
+    /// In seconds.
     pub duration: i64,
     pub hero_id: i64,
     pub hero: String,
@@ -384,4 +393,46 @@ pub struct RecentForm {
     /// Games a role needs before its usual game is known.
     pub min_baseline_games: usize,
     pub window_days: i64,
+}
+
+/// The owner's career score as it stood at a window's close and before it.
+#[derive(Debug, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WindowScore {
+    /// `None` under the score's minimum games, as the others.
+    pub score: Option<u8>,
+    pub previous: Option<u8>,
+    /// In points, to a tenth. `None` without a game in the window or the minimum
+    /// games before it.
+    pub change: Option<f64>,
+    /// The heroes played in the window.
+    pub heroes: Vec<WindowHeroScore>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WindowHeroScore {
+    pub hero_id: i64,
+    /// Scored on the hero up to the window's close.
+    pub games: usize,
+    pub score: u8,
+    /// `None` on a hero first scored in the window.
+    pub change: Option<f64>,
+}
+
+/// One week of the owner's games, beside the career they add to.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WeeklyRecap {
+    /// The career up to the week's close. `started` is the week's start.
+    pub record: SessionRecord,
+    /// Left unscored in a week without games.
+    pub score: WindowScore,
+    pub bests: Vec<SessionBest>,
+    /// Only the ones shared more than one game.
+    pub teammates: Vec<Teammate>,
+    /// Over the week's games in every mode, as `record.games`.
+    pub totals: HeroTotals,
+    /// The week before, to tell how much more or less was played.
+    pub previous_games: i64,
 }

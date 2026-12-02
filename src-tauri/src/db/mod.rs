@@ -22,6 +22,7 @@ pub mod heroes;
 pub mod maps;
 pub mod parties;
 pub mod players;
+pub mod recap;
 pub mod replays;
 pub mod scope;
 pub mod settings;

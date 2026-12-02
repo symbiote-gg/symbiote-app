@@ -25,7 +25,7 @@ const TOP = 100;
 /** What placing a dot reads off a hero, so stand-ins can be placed too. */
 export type Swarmed = Pick<HeroScoreRow, "name" | "score" | "games">;
 
-export const isMain = (hero: Swarmed) => hero.games >= MIN_GAMES;
+export const isMain = (hero: Pick<Swarmed, "games">) => hero.games >= MIN_GAMES;
 
 /** Where the outer, open ended ratings start and end on the axis. */
 export function axis(scores: number[]) {

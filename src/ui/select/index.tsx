@@ -26,7 +26,8 @@ export interface SelectProps<T extends string> {
     /** Null means no filter. */
     value: T | null;
     emptyLabel: string;
-    clearLabel: string;
+    /** Without it the select always holds a value and can't be cleared. */
+    clearLabel?: string;
     disabled?: boolean;
     onChange: (value: T | null) => void;
 }
@@ -72,13 +73,13 @@ export function Select<T extends string>({
                 icon={icon}
                 label={label}
                 value={selected?.label ?? emptyLabel}
-                active={value !== null}
+                active={!!clearLabel && value !== null}
                 open={open}
                 disabled={disabled}
                 clearLabel={clearLabel}
                 aria-controls={id}
                 onClick={onToggleOpen}
-                onClear={onClear}
+                onClear={clearLabel ? onClear : undefined}
             />
             <Dropdown
                 open={open}

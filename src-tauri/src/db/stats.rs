@@ -85,7 +85,7 @@ async fn main_role(conn: &mut SqliteConnection, scope: Scope) -> sqlx::Result<Op
 
 /// Every player of the games in `scope`, a game's players together and the games in
 /// the order played. A player is the owner in the games they have a replay of.
-async fn scored_players(
+pub(crate) async fn scored_players(
     conn: &mut SqliteConnection,
     scope: Scope,
 ) -> sqlx::Result<Vec<PlayerGame>> {
@@ -171,29 +171,47 @@ pub async fn session_record(
     session_start: DateTime<Utc>,
 ) -> sqlx::Result<SessionRecord> {
     let mut tx = pool.begin().await?;
+    let record = window_record(&mut tx, session_start, None).await?;
+    tx.commit().await?;
 
-    let session = Scope::ended_since_sql(session_start);
+    Ok(record)
+}
+
+/// Keeps the games ended before `end`, every game without one.
+fn until(scope: Scope, end: Option<DateTime<Utc>>) -> Scope {
+    end.map_or(scope, |end| scope.ended_before(end))
+}
+
+/// The owner's games ended from `start` up to `end`, by hero and one by one, beside
+/// the career as it stood at `end`.
+pub(crate) async fn window_record(
+    conn: &mut SqliteConnection,
+    start: DateTime<Utc>,
+    end: Option<DateTime<Utc>>,
+) -> sqlx::Result<SessionRecord> {
+    let session = Scope::ended_since_sql(start);
 
     let (career_wins, career_losses, career_session_wins, career_session_losses): (
         i64,
         i64,
         i64,
         i64,
-    ) = Scope::of(ScoreScope::All)
+    ) = until(Scope::of(ScoreScope::All), end)
         .owner_games(&format!(
             "SELECT COALESCE(SUM(r.owner_win = 1), 0), COALESCE(SUM(r.owner_win = 0), 0),
                  COALESCE(SUM(r.owner_win = 1 AND {session}), 0),
                  COALESCE(SUM(r.owner_win = 0 AND {session}), 0)"
         ))
         .build_query_as()
-        .fetch_one(&mut *tx)
+        .fetch_one(&mut *conn)
         .await?;
 
     // Every mode counts toward the session, only the career ones toward the career.
     let career = Scope::modes_sql(ScoreScope::All);
-    let mut query = Scope::career().owner_games(&format!(
-        "SELECT h.id AS hero_id, h.name, h.portrait, h.accent,
+    let mut query = until(Scope::career(), end).owner_games(&format!(
+        "SELECT h.id AS hero_id, h.name, h.role, h.portrait, h.accent,
              SUM({session}) AS games,
+             SUM(NOT {session}) = 0 AS first_time,
              COALESCE(SUM(r.owner_win = 1 AND {session}), 0) AS wins,
              COALESCE(SUM(r.owner_win = 0 AND {session}), 0) AS losses,
              COALESCE(SUM(r.owner_win = 1 AND {career}), 0) AS career_wins,
@@ -201,7 +219,11 @@ pub async fn session_record(
              COALESCE(SUM(r.owner_win = 1 AND {career} AND {session}), 0)
                  AS career_session_wins,
              COALESCE(SUM(r.owner_win = 0 AND {career} AND {session}), 0)
-                 AS career_session_losses"
+                 AS career_session_losses,
+             COALESCE(SUM(CASE WHEN {session} THEN r.duration END), 0) AS duration,
+             AVG(CASE WHEN {session} THEN orp.kills END) AS avg_kills,
+             AVG(CASE WHEN {session} THEN orp.assists END) AS avg_assists,
+             AVG(CASE WHEN {session} THEN orp.deaths END) AS avg_deaths"
     ));
     query.push(
         " JOIN heroes h ON h.id = r.owner_hero_id
@@ -211,10 +233,10 @@ pub async fn session_record(
     );
     let heroes = query
         .build_query_as::<SessionHero>()
-        .fetch_all(&mut *tx)
+        .fetch_all(&mut *conn)
         .await?;
 
-    let mut query = Scope::career().ended_since(session_start).owner_games(
+    let mut query = until(Scope::career().ended_since(start), end).owner_games(
         "SELECT r.id AS replay_id, r.game_id, r.timestamp, r.duration,
              h.id AS hero_id, h.name AS hero, h.portrait,
              COALESCE(m.name, r.map) AS map,
@@ -233,12 +255,11 @@ pub async fn session_record(
     );
     let games = query
         .build_query_as::<SessionGame>()
-        .fetch_all(&mut *tx)
+        .fetch_all(&mut *conn)
         .await?;
-    tx.commit().await?;
 
     Ok(SessionRecord {
-        started: session_start,
+        started: start,
         wins: heroes.iter().map(|hero| hero.wins).sum(),
         losses: heroes.iter().map(|hero| hero.losses).sum(),
         duration: games.iter().map(|game| game.duration).sum(),
@@ -257,18 +278,30 @@ pub async fn session_bests(
     session_start: DateTime<Utc>,
 ) -> sqlx::Result<Vec<SessionBest>> {
     let mut tx = pool.begin().await?;
+    let bests = window_bests(&mut tx, session_start, None).await?;
+    tx.commit().await?;
 
+    Ok(bests)
+}
+
+/// Returns the bests the owner beat with the games ended from `start` up to `end`.
+pub(crate) async fn window_bests(
+    conn: &mut SqliteConnection,
+    start: DateTime<Utc>,
+    end: Option<DateTime<Utc>>,
+) -> sqlx::Result<Vec<SessionBest>> {
     // Skips reading the whole career while no game was played yet.
-    let mut query = Scope::career()
-        .ended_since(session_start)
-        .owner_games("SELECT 1");
+    let mut query = until(Scope::career().ended_since(start), end).owner_games("SELECT 1");
     query.push(" LIMIT 1");
-    let played: Option<i64> = query.build_query_scalar().fetch_optional(&mut *tx).await?;
+    let played: Option<i64> = query
+        .build_query_scalar()
+        .fetch_optional(&mut *conn)
+        .await?;
     if played.is_none() {
         return Ok(Vec::new());
     }
 
-    let mut query = Scope::career().owner_games(
+    let mut query = until(Scope::career(), end).owner_games(
         "SELECT r.id AS replay_id, h.id AS hero_id, h.name AS hero, h.slug AS hero_slug,
              h.role = 'healer' AS healer, r.mode, r.timestamp, r.duration, r.owner_win AS win,
              orp.hero_damage, orp.siege_damage, orp.healing, orp.damage_taken,
@@ -280,11 +313,10 @@ pub async fn session_bests(
     );
     let games = query
         .build_query_as::<BestGame>()
-        .fetch_all(&mut *tx)
+        .fetch_all(&mut *conn)
         .await?;
-    tx.commit().await?;
 
-    Ok(session_bests::compute(&games, session_start))
+    Ok(session_bests::compute(&games, start))
 }
 
 /// Returns the `limit` heroes the owner played the most, with how many heroes they
@@ -439,10 +471,22 @@ const TEAMMATES_LIMIT: i64 = 3;
 /// Returns the players the owner shared the most games with on their team in the
 /// scope's modes, with the owner's record in those games.
 pub async fn teammates(pool: &SqlitePool, scope: ScoreScope) -> sqlx::Result<Vec<Teammate>> {
+    let mut conn = pool.acquire().await?;
+    scoped_teammates(&mut conn, Scope::of(scope), TEAMMATES_LIMIT, 1).await
+}
+
+/// As [`teammates`], over the games in `scope` and up to `limit` players who shared
+/// at least `min_games` of them.
+pub(crate) async fn scoped_teammates(
+    conn: &mut SqliteConnection,
+    scope: Scope,
+    limit: i64,
+    min_games: i64,
+) -> sqlx::Result<Vec<Teammate>> {
     // AI share a handful of toons across every game and the owner's other accounts
     // are the owner, so neither is a teammate. A game recorded by two of the owner's
     // accounts counts once.
-    let mut query = Scope::of(scope).owner_games(
+    let mut query = scope.owner_games(
         "WITH mates AS (
              SELECT gp.game_id, gp.player_id, gp.hero_id, r.owner_win, r.timestamp,
                  ROW_NUMBER() OVER (PARTITION BY gp.game_id, gp.player_id ORDER BY r.id) AS copy",
@@ -468,6 +512,11 @@ pub async fn teammates(pool: &SqlitePool, scope: ScoreScope) -> sqlx::Result<Vec
                  ) AS rank
              FROM shared
              GROUP BY player_id
+             HAVING COUNT(*) >= ",
+        )
+        .push_bind(min_games)
+        .push(
+            "
          ),
          picks AS (
              SELECT player_id, hero_id,
@@ -486,10 +535,10 @@ pub async fn teammates(pool: &SqlitePool, scope: ScoreScope) -> sqlx::Result<Vec
          JOIN heroes h ON h.id = c.hero_id
          WHERE k.rank <= ",
         )
-        .push_bind(TEAMMATES_LIMIT)
+        .push_bind(limit)
         .push(" ORDER BY k.rank");
 
-    query.build_query_as::<Teammate>().fetch_all(pool).await
+    query.build_query_as::<Teammate>().fetch_all(conn).await
 }
 
 #[cfg(test)]

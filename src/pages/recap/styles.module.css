@@ -1,0 +1,181 @@
+@reference "@/index.css";
+
+/* A table inset in its card, rows split by dividers. */
+.table {
+    @apply mx-gutter mb-6 overflow-hidden rounded-lg border border-tile-line bg-surface-2;
+}
+
+.tableHead {
+    @apply border-b border-divider px-5 py-3;
+}
+
+.heroColumns {
+    @apply grid grid-cols-[minmax(0,1fr)_3.5rem_4.5rem_8rem_6rem_9.5rem_7rem] items-center gap-x-8;
+}
+
+.item {
+    @apply border-b border-divider last:border-b-0;
+}
+
+.row {
+    --accent: var(--hero-accent, var(--color-primary-text));
+    @apply px-5 py-3.5;
+}
+
+a.row {
+    @apply transition-colors hover:bg-tile-hover;
+}
+
+.end {
+    @apply justify-self-end text-right;
+}
+
+.who {
+    @apply flex min-w-0 items-center gap-4;
+}
+
+.portrait {
+    @apply ring-2 ring-accent ring-offset-2 ring-offset-surface-2;
+}
+
+.names {
+    @apply flex min-w-0 flex-col gap-0.5;
+}
+
+.nameRow {
+    @apply flex min-w-0 items-center gap-2;
+}
+
+.figure {
+    @apply flex items-center justify-end gap-2;
+}
+
+.figure .number,
+.together .number,
+.figure .ranked {
+    @apply text-2xl leading-none font-extrabold;
+    font-stretch: 75%;
+}
+
+.figure .ranked {
+    color: var(--rank-text);
+}
+
+.few {
+    @apply sparse;
+}
+
+.win,
+.loss {
+    @apply ml-0.5 text-xs;
+}
+
+.win {
+    @apply text-win;
+}
+
+.loss {
+    @apply text-loss;
+}
+
+/* Empty, the card keeps the height of a row of tiles: an unseen row shares the
+   empty state's cell, so the card doesn't jump as the week's bests come and go. */
+.emptyBests {
+    @apply grid;
+}
+
+.emptyBests > * {
+    grid-area: 1 / 1;
+}
+
+.ghost {
+    @apply invisible;
+}
+
+.bestDetail {
+    @apply flex min-w-0 flex-col gap-2;
+}
+
+.bestChange {
+    @apply inline-flex items-center gap-1.5 font-mono text-fg-muted;
+}
+
+.bestChange svg {
+    @apply size-3.5;
+}
+
+.bestMeta {
+    --accent: var(--hero-accent, var(--color-primary-text));
+    @apply flex min-w-0 items-center gap-2;
+}
+
+.bestPortrait {
+    @apply ring-1 ring-accent ring-offset-1 ring-offset-surface-2;
+}
+
+.bestHero {
+    @apply truncate text-fg/80;
+}
+
+.players {
+    @apply grid grid-cols-1 gap-3 px-gutter pb-6 md:grid-cols-2 xl:grid-cols-3;
+}
+
+.player {
+    --accent: var(--hero-accent, var(--color-primary-text));
+    @apply flex min-w-0 items-center justify-between gap-5 rounded-lg border border-tile-line bg-surface-2 bg-linear-150 from-accent/16 to-transparent to-55% p-4;
+}
+
+.together {
+    @apply flex shrink-0 flex-col items-end gap-1.5;
+}
+
+/* One line at xl, the tiles sharing the width whatever the roles played. */
+.roles {
+    @apply grid grid-cols-2 gap-3 px-gutter pb-6 md:grid-cols-3 xl:auto-cols-[minmax(0,20rem)] xl:grid-flow-col xl:grid-cols-none;
+}
+
+.portraitBar {
+    @apply size-12 shrink-0 rounded-full;
+}
+
+.nameBar {
+    @apply w-28;
+}
+
+.detailBar {
+    @apply w-36;
+}
+
+.recordBar {
+    @apply w-14;
+}
+
+.kdaBar {
+    @apply w-20;
+}
+
+.countBar {
+    @apply w-6;
+}
+
+.timeBar {
+    @apply w-12;
+}
+
+.figureBar {
+    @apply w-16;
+}
+
+/* As tall as the gain chip beside the previous value. */
+.changeBar {
+    @apply h-5.5 w-24;
+}
+
+.bestPortraitBar {
+    @apply size-6 shrink-0 rounded-full;
+}
+
+.heroBar {
+    @apply w-20;
+}

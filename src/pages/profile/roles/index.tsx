@@ -44,24 +44,7 @@ export function Roles({ scope }: RolesProps) {
                 {header}
                 <ul className={styles.tiles}>
                     {HERO_ROLES.map((role) => (
-                        <li key={role} className={styles.tile}>
-                            <Eyebrow>
-                                <Skeleton className={styles.labelBar} />
-                            </Eyebrow>
-                            <div className={styles.figures}>
-                                <Typography
-                                    as="span"
-                                    display
-                                    className={styles.rate}
-                                >
-                                    <Skeleton className={styles.rateBar} />
-                                </Typography>
-                                <Typography as="span" size="sm">
-                                    <Skeleton className={styles.gamesBar} />
-                                </Typography>
-                            </div>
-                            <Meter value={0} neutral className={styles.meter} />
-                        </li>
+                        <RoleTileSkeleton key={role} />
                     ))}
                 </ul>
             </Card>
@@ -82,11 +65,11 @@ export function Roles({ scope }: RolesProps) {
     );
 }
 
-interface RoleTileProps {
+export interface RoleTileProps {
     record: RoleRecord;
 }
 
-function RoleTile({ record }: RoleTileProps) {
+export function RoleTile({ record }: RoleTileProps) {
     const t = useTranslations("profile.roles");
     const tRoles = useTranslations("roles");
 
@@ -118,6 +101,25 @@ function RoleTile({ record }: RoleTileProps) {
                 neutral={!judged}
                 className={classNames(styles.meter, few)}
             />
+        </li>
+    );
+}
+
+export function RoleTileSkeleton() {
+    return (
+        <li className={styles.tile}>
+            <Eyebrow>
+                <Skeleton className={styles.labelBar} />
+            </Eyebrow>
+            <div className={styles.figures}>
+                <Typography as="span" display className={styles.rate}>
+                    <Skeleton className={styles.rateBar} />
+                </Typography>
+                <Typography as="span" size="sm">
+                    <Skeleton className={styles.gamesBar} />
+                </Typography>
+            </div>
+            <Meter value={0} neutral className={styles.meter} />
         </li>
     );
 }

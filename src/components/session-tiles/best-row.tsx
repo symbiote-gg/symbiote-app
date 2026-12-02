@@ -3,9 +3,9 @@ import type { CSSProperties } from "react";
 import { useTranslations } from "use-intl";
 import { Link } from "wouter";
 
-import { HeroPortrait } from "@/components";
 import type { SessionBestTile } from "@/hooks/useBestTiles";
 import { Chip, StatTile } from "@/ui";
+import { HeroPortrait } from "../hero-portrait";
 
 import styles from "./styles.module.css";
 

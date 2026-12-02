@@ -1,0 +1,179 @@
+@reference "@/index.css";
+
+/* Tinted by how the week went, purple on an even one like the profile header. */
+.root {
+    --accent: var(--color-primary-text);
+    --glow: var(--color-primary);
+    --ember: var(--color-brand-orange);
+    @apply @container/recap relative isolate flex flex-col overflow-hidden rounded-2xl border bg-surface;
+    border-color: color-mix(in oklab, var(--accent) 35%, var(--color-line));
+    background-image:
+        radial-gradient(
+            ellipse 40% 50% at 0% 100%,
+            color-mix(in oklab, var(--ember) 8%, transparent),
+            transparent
+        ),
+        radial-gradient(
+            ellipse 55% 70% at 85% 0%,
+            color-mix(in oklab, var(--glow) 30%, transparent),
+            transparent
+        );
+}
+
+.root[data-tone="win"] {
+    --accent: var(--color-win);
+    --glow: var(--color-win);
+}
+
+.root[data-tone="loss"] {
+    --accent: var(--color-loss);
+    --glow: var(--color-loss);
+}
+
+.motes {
+    @apply pointer-events-none absolute top-0 right-0 -z-10 h-48 w-[60%];
+    will-change: transform;
+}
+
+.identity {
+    @apply flex min-w-0 flex-col gap-9 px-gutter pt-6 pb-9 @4xl/recap:flex-row @4xl/recap:items-start @4xl/recap:justify-between @4xl/recap:gap-10;
+}
+
+.titles {
+    @apply flex min-w-0 flex-col gap-3;
+}
+
+.eyebrow {
+    @apply flex items-center gap-2;
+}
+
+.eyebrow .icon {
+    @apply size-4 text-accent;
+}
+
+.eyebrow .label {
+    @apply text-accent;
+}
+
+.nav {
+    @apply ml-2 flex items-center gap-1;
+}
+
+.titles .range {
+    @apply text-5xl leading-none font-extrabold uppercase;
+    font-stretch: 75%;
+}
+
+.result {
+    @apply flex shrink-0 flex-wrap items-center gap-x-10 gap-y-6;
+}
+
+.overall {
+    @apply flex flex-col items-start gap-2 @4xl/recap:items-end;
+}
+
+.result .rate {
+    @apply text-5xl leading-none font-extrabold uppercase;
+    font-stretch: 75%;
+}
+
+.result .record {
+    @apply h-6 text-2xl leading-none font-semibold;
+}
+
+.hero {
+    --accent: var(--hero-accent, var(--color-primary-text));
+    @apply flex min-w-0 items-center gap-4 rounded-xl border border-tile-line bg-surface-2 py-3 pr-6 pl-3;
+}
+
+.heroPortrait {
+    @apply ring-2 ring-accent ring-offset-2 ring-offset-surface-2;
+}
+
+.heroText {
+    @apply flex min-w-0 flex-col gap-1;
+}
+
+.heroEyebrow {
+    @apply flex items-center gap-1.5;
+}
+
+.heroEyebrow .icon {
+    @apply size-3.5 text-accent;
+}
+
+.heroLine {
+    @apply flex min-w-0 items-baseline gap-3;
+}
+
+.heroLine .heroName {
+    @apply text-3xl leading-none font-extrabold uppercase;
+    font-stretch: 75%;
+}
+
+.heroLine .heroRate {
+    @apply text-2xl leading-none font-bold;
+    font-stretch: 75%;
+}
+
+.win,
+.loss {
+    @apply ml-0.5;
+}
+
+/* Small beside the week's big record. In a tile's detail they keep its size, or
+   the line would grow past the skeleton's. */
+.record .win,
+.record .loss {
+    @apply text-sm;
+}
+
+.win {
+    @apply text-win;
+}
+
+.loss {
+    @apply text-loss;
+}
+
+.body {
+    @apply grid gap-4 px-gutter pb-gutter @[96rem]/recap:grid-cols-[minmax(28rem,2fr)_5fr];
+}
+
+.tiles {
+    @apply grid min-w-0 auto-rows-fr grid-cols-2 gap-3 @5xl/recap:grid-cols-5;
+}
+
+/* The delta chip is shorter than the value's line, so the tile keeps its height. */
+.valueRow {
+    @apply inline-flex items-center gap-3;
+}
+
+.winTone {
+    --tone: var(--color-win);
+}
+
+.score {
+    --tone: var(--rank-text);
+    --card-icon: var(--rank);
+}
+
+.subtitleBar {
+    @apply w-80;
+}
+
+.rateBar {
+    @apply w-28;
+}
+
+.recordBar {
+    @apply w-28;
+}
+
+.heroBar {
+    @apply h-19 w-64 rounded-xl;
+}
+
+.detailBar {
+    @apply w-20;
+}

@@ -6,6 +6,7 @@ import {
     getPartySizes,
     getPlayedMaps,
     getPlayedModes,
+    getPlayedWeeks,
     getProfileBests,
     getProfileCareer,
     getProfileScore,
@@ -14,6 +15,7 @@ import {
     getSessionBests,
     getSessionRecord,
     getTeammates,
+    getWeeklyRecap,
 } from "../stats";
 import { queryKeys } from "./keys";
 
@@ -88,6 +90,22 @@ export const sessionBestsQuery = queryOptions({
     gcTime: Infinity,
     queryFn: getSessionBests,
 });
+
+/** `week` is the local Monday it starts on, as `YYYY-MM-DD`. */
+export const weeklyRecapQuery = (week: string) =>
+    queryOptions({
+        queryKey: [...queryKeys.stats, "weekly-recap", week],
+        gcTime: Infinity,
+        queryFn: () => getWeeklyRecap(week),
+    });
+
+/** Each week's Monday as `YYYY-MM-DD`, newest first. */
+export const playedWeeksQuery = () =>
+    queryOptions({
+        queryKey: [...queryKeys.stats, "played-weeks"],
+        gcTime: Infinity,
+        queryFn: getPlayedWeeks,
+    });
 
 /** The backend clamps the limit to `MAX_MOST_PLAYED_HEROES`, so raise both together. */
 export const ALL_HEROES = 200;

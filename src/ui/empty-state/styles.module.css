@@ -9,7 +9,16 @@
 }
 
 .filled {
-    @apply flex flex-1 flex-col items-center justify-center gap-2 px-gutter py-12 text-center;
+    @apply flex flex-1 flex-col items-center justify-center gap-2 px-gutter text-center;
+}
+
+.filled.md {
+    @apply py-12;
+}
+
+/* The card header above already spaces it from the top. */
+.filled.sm {
+    @apply pt-2 pb-6;
 }
 
 .badge {
@@ -26,4 +35,12 @@
 
 .glyph {
     @apply size-7;
+}
+
+.sm .badge {
+    @apply size-12;
+}
+
+.sm .glyph {
+    @apply size-6;
 }

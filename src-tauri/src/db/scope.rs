@@ -12,6 +12,7 @@ pub struct Scope {
     modes: Option<&'static [Mode]>,
     hero_id: Option<i64>,
     ended_since: Option<i64>,
+    ended_before: Option<i64>,
 }
 
 impl Scope {
@@ -38,6 +39,15 @@ impl Scope {
     pub fn ended_since(self, start: DateTime<Utc>) -> Self {
         Self {
             ended_since: Some(start.timestamp()),
+            ..self
+        }
+    }
+
+    /// Keeps the games ended before `end`, so a window's games and the ones before
+    /// them read as they stood when it closed.
+    pub fn ended_before(self, end: DateTime<Utc>) -> Self {
+        Self {
+            ended_before: Some(end.timestamp()),
             ..self
         }
     }
@@ -104,6 +114,10 @@ impl Scope {
 
         if let Some(start) = self.ended_since {
             query.push(" AND timestamp + duration >= ").push_bind(start);
+        }
+
+        if let Some(end) = self.ended_before {
+            query.push(" AND timestamp + duration < ").push_bind(end);
         }
     }
 }
@@ -251,6 +265,39 @@ mod tests {
         assert_eq!(names(&pool, since(1_600)).await, ["before", "after"]);
         assert_eq!(names(&pool, since(1_601)).await, ["after"]);
         assert!(names(&pool, since(2_601)).await.is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_game_ending_as_the_window_closes_is_out_of_it() {
+        let pool = seeded_pool().await;
+        insert(
+            &pool,
+            vec![
+                GameBuilder::new("before").at(1_000).secs(600),
+                GameBuilder::new("after").at(2_000).secs(600),
+            ],
+        )
+        .await;
+        let at = |timestamp| DateTime::from_timestamp(timestamp, 0).unwrap();
+
+        assert_eq!(
+            names(&pool, Scope::career().ended_before(at(2_601))).await,
+            ["before", "after"]
+        );
+        assert_eq!(
+            names(&pool, Scope::career().ended_before(at(2_600))).await,
+            ["before"]
+        );
+        assert_eq!(
+            names(
+                &pool,
+                Scope::career()
+                    .ended_since(at(1_601))
+                    .ended_before(at(2_601))
+            )
+            .await,
+            ["after"]
+        );
     }
 
     #[tokio::test]

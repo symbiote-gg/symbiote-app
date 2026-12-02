@@ -1,4 +1,4 @@
-import { type CSSProperties, useRef } from "react";
+import { useRef } from "react";
 import { useTranslations } from "use-intl";
 import { Link } from "wouter";
 
@@ -7,6 +7,7 @@ import { HeroPortrait } from "@/components";
 import { type AppearCheck, useAppear } from "@/hooks/useAppear";
 import { usePrefetchHero } from "@/hooks/usePrefetchHero";
 import { Typography, WinRate } from "@/ui";
+import { heroAccentStyle } from "@/utils/hero-accent";
 import { isJudged, winRate } from "@/utils/hero-stats";
 
 import styles from "./styles.module.css";
@@ -30,9 +31,7 @@ export function HeroCard({ hero, appear }: HeroCardProps) {
     const rate = winRate(hero.wins, hero.losses);
     const neutral = !isJudged(hero.wins, hero.losses);
 
-    const accent = hero.accent
-        ? ({ "--hero-accent": hero.accent } as CSSProperties)
-        : undefined;
+    const accent = heroAccentStyle(hero.accent);
 
     return (
         <Link

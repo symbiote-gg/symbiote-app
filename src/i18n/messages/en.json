@@ -3,6 +3,8 @@
         "home": "Home",
         "replays": "Replays",
         "profile": "Profile",
+        "recap": "Recap",
+        "new": "New",
         "heroes": "Heroes",
         "about": "About",
         "settings": "Settings"
@@ -47,6 +49,61 @@
             "empty": {
                 "title": "No games yet",
                 "body": "Play a game with the app open to start a session. Your win rate, score and streaks are compared with your career."
+            }
+        }
+    },
+    "recap": {
+        "eyebrow": "Weekly recap",
+        "range": "{start} - {end}",
+        "rangeYear": "{start} - {end}, {year}",
+        "previous": "Previous week",
+        "week": "Week",
+        "next": "Next week",
+        "subtitle": "{games, plural, one {# game} other {# games}} in {hours, plural, =0 {} other {#h }}{minutes}m, {change, select, more {{diff} more than the week before} fewer {{diff} fewer than the week before} same {as many as the week before} other {none the week before}}.",
+        "empty": {
+            "title": "No games this week",
+            "body": "No games this week. Try another one from the picker above."
+        },
+        "heroOfWeek": "Hero of the week",
+        "thisWeek": "This week",
+        "winStreak": "Win streak",
+        "streakDays": "{from} to {to}",
+        "careerWinRate": "Career win rate",
+        "careerScore": "Career score",
+        "heroes": {
+            "title": "Heroes",
+            "subtitle": "Your picks this week, and how much each one moved your win rate and score.",
+            "columns": {
+                "hero": "Hero",
+                "games": "Games",
+                "time": "Time",
+                "kda": "Avg K/A/D",
+                "week": "This week",
+                "winRate": "Win rate",
+                "score": "Score"
+            },
+            "time": "{hours, plural, =0 {} other {#h }}{minutes}m",
+            "firstTime": "First time"
+        },
+        "bests": {
+            "title": "New bests",
+            "subtitle": "Games that beat your old records.",
+            "empty": {
+                "title": "No new bests",
+                "body": "Nothing topped your career numbers this week."
+            }
+        },
+        "roles": {
+            "title": "Roles",
+            "subtitle": "Win rate by role, this week only."
+        },
+        "players": {
+            "title": "Players",
+            "subtitle": "Teammates from two or more of your games, and your record with them.",
+            "detail": "{count, plural, one {# game} other {# games}}, mostly {hero}",
+            "empty": {
+                "title": "No regular teammates",
+                "body": "No teammate showed up in more than one game."
             }
         }
     },

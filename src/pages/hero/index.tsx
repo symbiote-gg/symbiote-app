@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import classNames from "classnames";
 import { SearchX, ShieldUser } from "lucide-react";
-import { type CSSProperties, useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "use-intl";
 import { useParams } from "wouter";
 
@@ -9,6 +9,7 @@ import { heroDetailQuery } from "@/api/queries";
 import type { ScoreScope } from "@/api/stats";
 import { BackLink, Page } from "@/components";
 import { Button, Card, EmptyState, ErrorMessage } from "@/ui";
+import { heroAccentStyle } from "@/utils/hero-accent";
 import { Awards } from "./awards";
 import { Bests } from "./bests";
 import { BestsSkeleton } from "./bests/skeleton";
@@ -45,9 +46,7 @@ export function HeroDetail() {
     } = useQuery(heroDetailQuery(Number(heroId), scope));
     const loading = hero === undefined && !error;
 
-    const accent = hero?.accent
-        ? ({ "--hero-accent": hero.accent } as CSSProperties)
-        : undefined;
+    const accent = heroAccentStyle(hero?.accent);
 
     const games = hero?.bestGame || hero?.lastGame;
 

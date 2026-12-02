@@ -3,16 +3,18 @@ import { useFormatter, useTranslations } from "use-intl";
 
 import type { CareerTotals } from "@/api/heroes";
 import { useFormatStat } from "@/hooks/useFormatStat";
-import { Eyebrow, Meter, Stat, Typography, rollingChunks } from "@/ui";
-import { formatDuration } from "@/utils/dates";
+import {
+    Eyebrow,
+    Meter,
+    type MeterColor,
+    Stat,
+    Typography,
+    rollingChunks,
+} from "@/ui";
+import { formatDuration, hoursAndMinutes } from "@/utils/dates";
 import { kda } from "@/utils/hero-stats";
 
 import styles from "./styles.module.css";
-
-const hoursAndMinutes = (secs: number) => ({
-    hours: Math.floor(secs / 3600),
-    minutes: Math.floor((secs % 3600) / 60),
-});
 
 const unit = (chunks: ReactNode) => (
     <span className={styles.unit}>{chunks}</span>
@@ -29,9 +31,17 @@ const dead = (chunks: ReactNode) => (
 export interface TimePanelProps {
     totals: CareerTotals;
     mvps: number;
+    title?: string;
+    /** The alive part of the life bar, the page's accent by default. */
+    aliveColor?: MeterColor;
 }
 
-export function TimePanel({ totals, mvps }: TimePanelProps) {
+export function TimePanel({
+    totals,
+    mvps,
+    title,
+    aliveColor = "accent",
+}: TimePanelProps) {
     const t = useTranslations("career");
     const format = useFormatter();
     const { kda: formatKda } = useFormatStat();
@@ -43,7 +53,9 @@ export function TimePanel({ totals, mvps }: TimePanelProps) {
 
     return (
         <div className={styles.root}>
-            <Eyebrow className={styles.title}>{t("timePlayed")}</Eyebrow>
+            <Eyebrow className={styles.title}>
+                {title ?? t("timePlayed")}
+            </Eyebrow>
             <Typography display noWrap className={styles.total}>
                 {t.rich("playTime", {
                     ...hoursAndMinutes(totals.totalDuration),
@@ -71,7 +83,7 @@ export function TimePanel({ totals, mvps }: TimePanelProps) {
             <div className={styles.life}>
                 <Meter
                     value={aliveShare}
-                    color="accent"
+                    color={aliveColor}
                     track="loss"
                     size="md"
                     className={styles.meter}

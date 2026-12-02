@@ -1,14 +1,16 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useTranslations } from "use-intl";
 import { Link } from "wouter";
 
-import type { HeroScoreRow, SessionHero } from "@/api/stats";
-import { HeroPortrait, SessionDelta } from "@/components";
+import type { SessionHero } from "@/api/stats";
 import { usePrefetchHero } from "@/hooks/usePrefetchHero";
 import { TIERS, rankTone, tierIndex } from "@/pages/profile/score-card/tiers";
 import { isMain } from "@/pages/profile/score-heroes/swarm";
 import { Eyebrow, Skeleton, Typography, WinRate } from "@/ui";
+import { heroAccentStyle } from "@/utils/hero-accent";
 import { isJudged, sessionRateChange, winRate } from "@/utils/hero-stats";
+import { HeroPortrait } from "../hero-portrait";
+import { SessionDelta } from "../session-delta";
 
 import styles from "./styles.module.css";
 
@@ -20,9 +22,16 @@ const loss = (chunks: ReactNode) => (
     <span className={styles.loss}>{chunks}</span>
 );
 
+/** The hero's score over its games, and what the window's games moved it by. */
+export type HeroTileScore = {
+    games: number;
+    score: number;
+    change: number | null;
+};
+
 export interface HeroTileProps {
     hero: SessionHero;
-    score: HeroScoreRow | undefined;
+    score: HeroTileScore | undefined;
     scoring: boolean;
 }
 
@@ -40,9 +49,7 @@ export function HeroTile({ hero, score, scoring }: HeroTileProps) {
     const rated = score && isMain(score) ? score : null;
     const rank = rated && rankTone(TIERS[tierIndex(rated.score)].rank);
 
-    const accent = hero.accent
-        ? ({ "--hero-accent": hero.accent } as CSSProperties)
-        : undefined;
+    const accent = heroAccentStyle(hero.accent);
 
     return (
         <li>
@@ -109,11 +116,8 @@ export function HeroTile({ hero, score, scoring }: HeroTileProps) {
                                 (rated?.score ?? "-")
                             )}
                         </Typography>
-                        {!!rated?.sessionChange && (
-                            <SessionDelta
-                                value={rated.sessionChange}
-                                unit="points"
-                            />
+                        {!!rated?.change && (
+                            <SessionDelta value={rated.change} unit="points" />
                         )}
                     </div>
                 </div>

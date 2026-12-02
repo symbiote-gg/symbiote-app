@@ -28,6 +28,7 @@ export * from "./result-chip";
 export * from "./result-filter";
 export * from "./role-filter";
 export * from "./session-delta";
+export * from "./session-tiles";
 export * from "./side-portrait";
 export * from "./talent-build";
 export * from "./talent-description";

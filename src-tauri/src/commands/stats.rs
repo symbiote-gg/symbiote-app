@@ -1,12 +1,13 @@
 use sqlx::SqlitePool;
 use tauri::State;
 
+use crate::db::recap::Week;
 use crate::error::Result;
 use crate::types::replay::Mode;
 use crate::types::settings::SessionStart;
 use crate::types::stats::{
     MapStat, MostPlayedHeroes, PartySize, ProfileBests, ProfileCareer, ProfileScore, RecentForm,
-    RoleRecord, ScoreScope, SessionBest, SessionRecord, Teammate,
+    RoleRecord, ScoreScope, SessionBest, SessionRecord, Teammate, WeeklyRecap,
 };
 
 /// Sums up the owner's career in the scope's modes across every hero.
@@ -79,6 +80,22 @@ pub async fn get_session_bests(
     session: State<'_, SessionStart>,
 ) -> Result<Vec<SessionBest>> {
     Ok(crate::db::stats::session_bests(&pool, session.0).await?)
+}
+
+/// Sums up the owner's games ended in the week from the local `week` Monday, the
+/// career as it stood when the week closed beside them.
+#[tauri::command]
+pub async fn get_weekly_recap(
+    pool: State<'_, SqlitePool>,
+    week: chrono::NaiveDate,
+) -> Result<WeeklyRecap> {
+    Ok(crate::db::recap::weekly_recap(&pool, Week::local(week)).await?)
+}
+
+/// Lists the weeks the owner played, newest first, for browsing recaps.
+#[tauri::command]
+pub async fn get_played_weeks(pool: State<'_, SqlitePool>) -> Result<Vec<String>> {
+    Ok(crate::db::recap::played_weeks(&pool).await?)
 }
 
 const MAX_MOST_PLAYED_HEROES: i64 = 200;
