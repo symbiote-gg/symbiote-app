@@ -10,6 +10,10 @@ and this project adheres to
 
 ### Added
 
+- Add a weekly recap page, with the hero of the week, win streak, heroes, new
+  bests, roles and players of the week, and a week picker.
+- Add a recap link to the navigation bar, with a new badge when the last week's
+  recap has not been seen yet.
 - Add the game chat to the replay timeline, with a popover for each message.
 - Add a what was said card to the replay page, with a word cloud of the chat
   messages.
@@ -87,6 +91,7 @@ and this project adheres to
 
 ### Changed
 
+- Show up to 10 players in the profile most played with card.
 - Improve the hero and profile pages layouts.
 - Improve the cards descriptions and texts.
 - Improve the settings storage card, splitting the size between match events and
@@ -131,6 +136,7 @@ and this project adheres to
 
 ### Fixed
 
+- Sort the hero page talents by their in-game order.
 - Fix the particle effect styles in the hero and profile headers.
 - Count only Quick Match and draft games in the session card win rate changes.
 - Fix the card header filters on small screens.
