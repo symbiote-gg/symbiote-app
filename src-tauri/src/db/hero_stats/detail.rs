@@ -174,6 +174,7 @@ async fn talents(
             " JOIN games_players_talents rpt
                  ON rpt.game_id = r.game_id AND rpt.player_id = r.owner_player_id)
              SELECT p.tier, t.id AS talent_id, t.slug, t.name, t.description, t.icon,
+                 COALESCE(t.sort, 10) AS sort,
                  COUNT(*) AS picks,
                  COALESCE(SUM(p.owner_win = 1), 0) AS wins,
                  COALESCE(SUM(p.owner_win = 0), 0) AS losses
@@ -181,7 +182,8 @@ async fn talents(
              JOIN talents t ON t.id = p.talent_id
              GROUP BY p.tier, t.id
              UNION ALL
-             SELECT t.tier, t.id, t.slug, t.name, t.description, t.icon, 0, 0, 0
+             SELECT t.tier, t.id, t.slug, t.name, t.description, t.icon,
+                 COALESCE(t.sort, 10), 0, 0, 0
              FROM talents t
              WHERE t.hero_id = ",
         )
@@ -189,7 +191,7 @@ async fn talents(
         .push(
             " AND NOT EXISTS (
                  SELECT 1 FROM picks p WHERE p.talent_id = t.id AND p.tier = t.tier)
-             ORDER BY tier, picks DESC, name, slug",
+             ORDER BY tier, sort, picks DESC, name, slug",
         );
     query.build_query_as().fetch_all(conn).await
 }
