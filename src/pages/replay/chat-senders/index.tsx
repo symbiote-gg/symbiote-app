@@ -47,16 +47,10 @@ export function ChatSenders({
         [chat, players, allyTeam],
     );
 
-    const messagesBySlot = useMemo(() => {
-        const bySlot = new Map<number, TimelineChat[]>();
-        for (const message of chat) {
-            const messages = bySlot.get(message.sender);
-            if (messages) messages.push(message);
-            else bySlot.set(message.sender, [message]);
-        }
-
-        return bySlot;
-    }, [chat]);
+    const messagesBySlot = useMemo(
+        () => Map.groupBy(chat, (message) => message.sender),
+        [chat],
+    );
 
     const roster = useMemo(
         () => ({ players, allyTeam, highlightSlot: ownerSlot }),

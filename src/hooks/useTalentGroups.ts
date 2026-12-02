@@ -10,7 +10,7 @@ export function useTalentGroups(description: string | null) {
 
         const groups: TalentTextGroup[] = [];
         for (const block of gameTextBlocks(parseGameText(description))) {
-            const previous = groups[groups.length - 1];
+            const previous = groups.at(-1);
             if (block.type === "paragraph") groups.push(block);
             else if (previous?.type === "steps") previous.steps.push(block);
             else groups.push({ type: "steps", steps: [block] });

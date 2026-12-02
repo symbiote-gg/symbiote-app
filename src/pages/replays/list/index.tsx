@@ -53,7 +53,7 @@ export function List({
         directDomUpdatesMode: "position",
     });
     const items = virtualizer.getVirtualItems();
-    const lastIndex = items[items.length - 1]?.index ?? 0;
+    const lastIndex = items.at(-1)?.index ?? 0;
 
     useEffect(() => {
         if (

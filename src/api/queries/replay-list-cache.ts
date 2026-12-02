@@ -27,7 +27,7 @@ export function applyIngested<TPageParam>(
     batch: ReplayIngested[],
 ): InfiniteData<ReplayPage, TPageParam> {
     const pages = data.pages.map((page) => page.replays.slice());
-    const last = pages[pages.length - 1];
+    const last = pages.at(-1);
     if (!last) return data;
 
     const limit = Math.max(

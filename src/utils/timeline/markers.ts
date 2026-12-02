@@ -156,7 +156,7 @@ function mergeObjectives(objectives: ObjectiveMarker[]) {
     for (const objective of objectives) {
         const key = `${objective.kind}:${objective.side}`;
         const current = open.get(key);
-        const last = current?.entries[current.entries.length - 1];
+        const last = current?.entries.at(-1);
 
         if (current && last && objective.time - last.time <= OBJECTIVE_MERGE) {
             current.count += 1;

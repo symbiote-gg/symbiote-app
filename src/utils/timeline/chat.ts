@@ -27,7 +27,7 @@ export function chatBursts(chat: TimelineChat[], allyTeam: number) {
     for (const message of chat) {
         const time = Math.max(message.time, 0);
         const current = open.get(message.team);
-        const last = current?.messages[current.messages.length - 1];
+        const last = current?.messages.at(-1);
 
         if (current && last && time - Math.max(last.time, 0) <= BURST_GAP) {
             current.messages.push(message);
@@ -51,7 +51,7 @@ export function chatRuns(messages: TimelineChat[]) {
     const runs: ChatRun[] = [];
 
     for (const message of messages) {
-        const last = runs[runs.length - 1];
+        const last = runs.at(-1);
         if (last?.sender === message.sender) {
             last.messages.push(message);
             continue;

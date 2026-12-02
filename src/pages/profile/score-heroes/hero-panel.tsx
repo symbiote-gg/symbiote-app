@@ -25,7 +25,7 @@ export function HeroPanel({ hero, hideHeader }: HeroPanelProps) {
     const thin = hero.heroWeight < THIN_HERO_WEIGHT;
     const { rank, tier } = TIERS[tierIndex(hero.score)];
 
-    const pillars = [...hero.pillars].sort(
+    const pillars = hero.pillars.toSorted(
         (a, b) => b.percentile - a.percentile,
     );
 

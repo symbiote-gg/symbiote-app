@@ -98,7 +98,7 @@ function Part({ pillar, heaviest }: PartProps) {
     const t = useTranslations("profile.score");
 
     // Heaviest first, as the track lengths already show.
-    const stats = [...pillar.stats].sort((a, b) => b.max - a.max);
+    const stats = pillar.stats.toSorted((a, b) => b.max - a.max);
 
     return (
         <li

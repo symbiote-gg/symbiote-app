@@ -98,7 +98,7 @@ const ended = (game: SessionGame) =>
 
 /** The longest run of wins in `games`, newest first as a record lists them. */
 function longestWinRun(games: SessionGame[]) {
-    const played = [...games].reverse();
+    const played = games.toReversed();
     let best: { length: number; from: Date; to: Date } | null = null;
     let start = 0;
 
@@ -149,9 +149,8 @@ export function RecapHeader({ week, latest, recap, error }: RecapHeaderProps) {
 
     // Newest first, so the week before is the first older one and the week after
     // is the last newer one.
-    const later = weeks.filter((played) => played > week);
     const previous = weeks.find((played) => played < week);
-    const next = later[later.length - 1];
+    const next = weeks.findLast((played) => played > week);
 
     const previousPrefetch = usePrefetchRecap(previous ?? week);
     const nextPrefetch = usePrefetchRecap(next ?? week);

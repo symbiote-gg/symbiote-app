@@ -73,7 +73,7 @@ function trim(nodes: GameTextNode[]): GameTextNode[] {
 
     const first = result[0];
     if (typeof first === "string") result[0] = first.trimStart();
-    const last = result[result.length - 1];
+    const last = result.at(-1);
     if (typeof last === "string") result[result.length - 1] = last.trimEnd();
 
     return result;
@@ -123,7 +123,7 @@ export function gameTextBlocks(nodes: GameTextNode[]): GameTextBlock[] {
 
     for (const paragraph of paragraphs(nodes)) {
         const [first, ...rest] = paragraph;
-        const previous = blocks[blocks.length - 1];
+        const previous = blocks.at(-1);
 
         if (
             typeof first === "object" &&

@@ -16,7 +16,7 @@ interface HeroesProps {
 
 export function Heroes({ side, players, ownerId }: HeroesProps) {
     const format = useFormatter();
-    const ordered = [...players].reverse();
+    const ordered = players.toReversed();
 
     return (
         <span className={classNames(styles.root, styles[side])}>

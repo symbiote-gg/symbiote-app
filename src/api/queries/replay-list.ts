@@ -79,7 +79,7 @@ export const replaysQuery = (
         initialPageParam: null as ReplayCursor | null,
         getNextPageParam: (last, all): ReplayCursor | undefined => {
             const replays = all.flatMap((page) => page.replays);
-            const tail = replays[replays.length - 1];
+            const tail = replays.at(-1);
             // A fetched page coming back empty means nothing lists after the tail, even
             // if `total` says otherwise.
             if (

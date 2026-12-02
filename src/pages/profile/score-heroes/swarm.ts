@@ -75,7 +75,7 @@ export function swarm<T extends Swarmed>(
     width: number,
     x: (score: number) => number,
 ) {
-    const order = [...heroes].sort(
+    const order = heroes.toSorted(
         (a, b) => b.games - a.games || a.name.localeCompare(b.name),
     );
     const rows: Placed<T>[][] = [];

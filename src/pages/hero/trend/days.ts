@@ -16,7 +16,7 @@ export type Day = {
 };
 
 export function fillDays(points: TrendPoint[]): Day[] {
-    const last = points[points.length - 1];
+    const last = points.at(-1);
     if (!last) return [];
 
     const byDay = new Map(points.map((point) => [point.day, point]));
