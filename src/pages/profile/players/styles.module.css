@@ -4,6 +4,12 @@
     @apply flex flex-col;
 }
 
+/* Three 84px tiles and their two gaps; the margin sits outside the scroller so
+   the third tile never runs into the card edge. */
+.body {
+    @apply mb-6 max-h-67 flex-none;
+}
+
 .tiles {
-    @apply flex flex-1 flex-col gap-2 px-gutter pb-6;
+    @apply flex flex-col gap-2 px-gutter;
 }

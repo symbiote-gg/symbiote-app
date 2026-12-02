@@ -156,7 +156,7 @@
         },
         "players": {
             "title": "Players",
-            "subtitle": "The players you played with most, and your win rate in games together.",
+            "subtitle": "The 10 players you played with most, and your win rate with them.",
             "bestDuo": "Best duo",
             "detail": "{count, plural, one {# game} other {# games}}, mostly {hero}, last {date}"
         },

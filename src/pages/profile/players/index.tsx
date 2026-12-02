@@ -4,7 +4,7 @@ import { useTranslations } from "use-intl";
 
 import { teammatesQuery } from "@/api/queries";
 import type { ScoreScope, Teammate } from "@/api/stats";
-import { Card, CardHeader } from "@/ui";
+import { Card, CardBody, CardHeader } from "@/ui";
 import { winRate } from "@/utils/hero-stats";
 import { PlayerTile } from "./player-tile";
 import { PlayerTileSkeleton } from "./player-tile/skeleton";
@@ -57,11 +57,13 @@ export function Players({ scope }: PlayersProps) {
         return (
             <Card className={styles.root}>
                 {header}
-                <ul className={styles.tiles}>
-                    {SKELETON_TILES.map((tile) => (
-                        <PlayerTileSkeleton key={tile} />
-                    ))}
-                </ul>
+                <CardBody className={styles.body}>
+                    <ul className={styles.tiles}>
+                        {SKELETON_TILES.map((tile) => (
+                            <PlayerTileSkeleton key={tile} />
+                        ))}
+                    </ul>
+                </CardBody>
             </Card>
         );
     }
@@ -73,15 +75,17 @@ export function Players({ scope }: PlayersProps) {
     return (
         <Card className={styles.root}>
             {header}
-            <ul className={styles.tiles}>
-                {mates.map((mate) => (
-                    <PlayerTile
-                        key={mate.playerId}
-                        mate={mate}
-                        bestDuo={mate.playerId === duo}
-                    />
-                ))}
-            </ul>
+            <CardBody className={styles.body}>
+                <ul className={styles.tiles}>
+                    {mates.map((mate) => (
+                        <PlayerTile
+                            key={mate.playerId}
+                            mate={mate}
+                            bestDuo={mate.playerId === duo}
+                        />
+                    ))}
+                </ul>
+            </CardBody>
         </Card>
     );
 }

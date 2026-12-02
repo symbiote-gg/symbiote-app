@@ -466,7 +466,7 @@ pub async fn role_records(pool: &SqlitePool, scope: ScoreScope) -> sqlx::Result<
     Ok(records)
 }
 
-const TEAMMATES_LIMIT: i64 = 3;
+const TEAMMATES_LIMIT: i64 = 10;
 
 /// Returns the players the owner shared the most games with on their team in the
 /// scope's modes, with the owner's record in those games.
