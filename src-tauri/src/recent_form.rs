@@ -14,13 +14,13 @@ const WINDOW_DAYS: i64 = 28;
 
 const MIN_GAMES: usize = 5;
 
-const AXES: [FormAxis; 6] = [
+pub(crate) const AXES: [FormAxis; 6] = [
     FormAxis::HeroDamage,
     FormAxis::SiegeDamage,
     FormAxis::Xp,
     FormAxis::KillParticipation,
     FormAxis::Survival,
-    FormAxis::Camps,
+    FormAxis::Healing,
 ];
 
 /// Every stat an axis reads, for any hero.
@@ -31,17 +31,17 @@ const STATS: [RoleStat; 7] = [
     RoleStat::KillParticipation,
     RoleStat::DeathShare,
     RoleStat::TimeDeadShare,
-    RoleStat::MercCaptures,
+    RoleStat::Healing,
 ];
 
-fn axis_weights(axis: FormAxis, slug: &str) -> Weights {
+pub(crate) fn axis_weights(axis: FormAxis, slug: &str) -> Weights {
     match axis {
         FormAxis::HeroDamage => &[(RoleStat::HeroDamage, 1)],
         FormAxis::SiegeDamage => &[(RoleStat::SiegeDamage, 1)],
         FormAxis::Xp => &[(RoleStat::Xp, 1)],
         FormAxis::KillParticipation => &[(RoleStat::KillParticipation, 1)],
         FormAxis::Survival => survival_weights(slug),
-        FormAxis::Camps => &[(RoleStat::MercCaptures, 1)],
+        FormAxis::Healing => &[(RoleStat::Healing, 1)],
     }
 }
 
@@ -246,7 +246,7 @@ mod tests {
             siege_damage: Some(10_000),
             xp: Some(10_000),
             time_dead_secs: Some(60.0),
-            merc_captures: Some(1),
+            healing: Some(5_000),
             is_owner,
             ..Default::default()
         };
@@ -364,13 +364,13 @@ mod tests {
             .collect();
         for player in &mut players {
             if player.game_id > 2 {
-                player.merc_captures = None;
+                player.healing = None;
             }
         }
 
         let form = compute(&players);
         assert_eq!(form.all.recent_games, 20);
-        assert_eq!(axis(&form.all, FormAxis::Camps).recent, None);
+        assert_eq!(axis(&form.all, FormAxis::Healing).recent, None);
         assert!(axis(&form.all, FormAxis::HeroDamage).recent.is_some());
     }
 
@@ -388,16 +388,16 @@ mod tests {
     }
 
     #[test]
-    fn camps_no_game_takes_go_unrated() {
+    fn healing_no_game_has_goes_unrated() {
         let mut players: Vec<_> = (1..=20)
             .flat_map(|id| game(id, id, JAINA, 30_000))
             .collect();
         for player in &mut players {
-            player.merc_captures = Some(0);
+            player.healing = Some(0);
         }
 
         let form = compute(&players);
-        assert_eq!(axis(&form.all, FormAxis::Camps).recent, None);
+        assert_eq!(axis(&form.all, FormAxis::Healing).recent, None);
     }
 
     #[test]

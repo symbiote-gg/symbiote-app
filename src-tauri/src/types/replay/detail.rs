@@ -4,6 +4,7 @@ use sqlx::FromRow;
 use super::{AwardInfo, Replay};
 use crate::types::hero::HeroRole;
 use crate::types::role_performances::RolePerformance;
+use crate::types::stats::ShapeAxisRow;
 use crate::types::timeline::{KillLog, Timeline, XpBreakdown};
 
 #[derive(Debug, FromRow, Serialize)]
@@ -79,6 +80,8 @@ pub struct ReplayDetail {
     pub owner_kill_participation: Option<f64>,
     #[sqlx(skip)]
     pub role_performances: Vec<RolePerformance>,
+    #[sqlx(skip)]
+    pub match_shape: Vec<ShapeAxisRow>,
     #[sqlx(skip)]
     pub flow: Option<GameFlow>,
     #[sqlx(skip)]

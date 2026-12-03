@@ -22,6 +22,7 @@ pub type Weights = &'static [(RoleStat, u8)];
 #[cfg_attr(test, derive(Default))]
 pub struct PlayerGame {
     pub game_id: i64,
+    pub player_id: i64,
     pub timestamp: DateTime<Utc>,
     pub duration: i64,
     pub team: i64,

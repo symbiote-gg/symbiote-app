@@ -232,7 +232,7 @@ async function main() {
         }
 
         summary.push(
-            `${facts[kind].length} ${kind} (${Object.keys(hashes).length} ${category})`,
+            `${facts[kind].length} ${kind} (${Object.keys(hashes).length} ${category} ${key}s)`,
         );
         if (missing.length) {
             console.log(`missing ${category}: ${missing.join(", ")}`);

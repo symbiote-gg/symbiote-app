@@ -353,7 +353,7 @@ pub enum FormAxis {
     Xp,
     KillParticipation,
     Survival,
-    Camps,
+    Healing,
 }
 
 /// An axis from 0 to 100, 50 being the owner's usual game. `None` with too few games
@@ -364,6 +364,36 @@ pub struct FormAxisRow {
     pub axis: FormAxis,
     pub recent: Option<u8>,
     pub previous: Option<u8>,
+}
+
+/// An axis from 0 to 100 by where the owner ranked among a match's players, 50 being
+/// the middle of the lobby. `None` when there's nothing to rank them on.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ShapeAxisRow {
+    pub axis: FormAxis,
+    pub value: Option<u8>,
+    pub figure: Option<ShapeFigure>,
+}
+
+/// The owner's number behind an axis, their place in the lobby on it, and who had
+/// the best. The owner leads a tie for the best.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ShapeFigure {
+    pub value: f64,
+    pub place: u8,
+    pub leader_id: i64,
+    pub leader_value: f64,
+    /// Every player with the number, the owner included.
+    pub lobby: Vec<LobbyFigure>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LobbyFigure {
+    pub player_id: i64,
+    pub value: f64,
 }
 
 #[derive(Debug, Serialize)]

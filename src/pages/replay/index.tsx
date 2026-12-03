@@ -13,9 +13,11 @@ import { DeathMap } from "./death-map";
 import { Header } from "./header";
 import { HeaderSkeleton } from "./header/skeleton";
 import { KillLog } from "./kill-log";
+import { MatchShape } from "./match-shape";
 import { RolePerformances } from "./role-performances";
 import { Scoreboard, ScoreboardTeam } from "./scoreboard";
 import { ScoreboardSkeleton } from "./scoreboard/skeleton";
+import { ShapeFigures } from "./shape-figures";
 import { Standouts } from "./standouts";
 import { StandoutsSkeleton } from "./standouts/skeleton";
 import { Timeline } from "./timeline";
@@ -54,6 +56,9 @@ export function ReplayDetail() {
 
     const owner = replay?.players.find((p) => p.slot === replay.ownerSlot);
     const allyTeam = replay?.ownerTeam ?? 0;
+    const hasShape = replay?.matchShape.some(
+        (row) => row.value !== null || row.figure !== null,
+    );
 
     return (
         <Page>
@@ -101,6 +106,17 @@ export function ReplayDetail() {
                                     ownerId={replay.ownerPlayerId}
                                     ownerRole={replay.heroRole}
                                 />
+                                {hasShape && (
+                                    <div className={styles.shapeRow}>
+                                        <MatchShape shape={replay.matchShape} />
+                                        <ShapeFigures
+                                            shape={replay.matchShape}
+                                            players={replay.players}
+                                            allyTeam={allyTeam}
+                                            ownerId={replay.ownerPlayerId}
+                                        />
+                                    </div>
+                                )}
                                 {!replay.eventsExpired && (
                                     <Timeline
                                         timeline={replay.timeline}

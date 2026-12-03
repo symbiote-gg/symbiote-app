@@ -1,0 +1,34 @@
+@reference "@/index.css";
+
+.root {
+    @apply flex flex-col;
+}
+
+/* Rows share the card's height, so the table fills it beside the radar. */
+.table {
+    @apply grid flex-1 auto-rows-fr grid-cols-[minmax(8rem,max-content)_max-content_max-content_minmax(8rem,1fr)_max-content] grid-rows-[auto] gap-x-12;
+}
+
+.row {
+    @apply col-span-full grid grid-cols-subgrid items-center px-gutter;
+}
+
+.headerRow {
+    @apply border-t border-line bg-surface-2/40 py-2;
+}
+
+.bodyRow {
+    @apply border-t border-line py-3;
+}
+
+.you {
+    @apply text-right;
+}
+
+.best {
+    @apply flex min-w-0 items-center gap-3;
+}
+
+.bestName {
+    @apply flex min-w-0 flex-col;
+}

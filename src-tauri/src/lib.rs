@@ -23,6 +23,7 @@ mod commands;
 mod db;
 mod error;
 mod ingester;
+mod match_shape;
 mod profile_score;
 mod rating;
 mod recent_form;

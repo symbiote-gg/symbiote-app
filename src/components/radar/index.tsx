@@ -4,7 +4,14 @@ import { type CSSProperties, useEffect, useLayoutEffect, useRef } from "react";
 import { useFormatter, useTranslations } from "use-intl";
 
 import type { FormAxis, FormAxisRow } from "@/api/stats";
-import { Eyebrow, Legend, type LegendItem, Skeleton, Typography } from "@/ui";
+import {
+    Eyebrow,
+    Legend,
+    type LegendItem,
+    Skeleton,
+    Tooltip,
+    Typography,
+} from "@/ui";
 import { EASE_SETTLE_CURVE, TRAVEL_MS, reducedMotion } from "@/utils/motion";
 
 import styles from "./styles.module.css";
@@ -16,7 +23,7 @@ const AXES: FormAxis[] = [
     "xp",
     "killParticipation",
     "survival",
-    "camps",
+    "healing",
 ];
 
 const RADIUS = 95;
@@ -183,13 +190,19 @@ function useMorph(target: Shape | null) {
     return { recentRef, previousRef, dotsRef };
 }
 
+export interface RadarLegend {
+    recent: string;
+    previous: string;
+}
+
 export interface RadarProps {
     /** Null while loading. */
     axes: FormAxisRow[] | null;
-    weeks: number;
+    /** Left out, a single shape goes without one. */
+    legend?: RadarLegend;
 }
 
-export function Radar({ axes, weeks }: RadarProps) {
+export function Radar({ axes, legend }: RadarProps) {
     const t = useTranslations("radar");
     const format = useFormatter();
 
@@ -202,17 +215,18 @@ export function Radar({ axes, weeks }: RadarProps) {
         axes ? { recent, previous } : null,
     );
 
-    const legend: LegendItem[] = [
-        {
+    const legendItems: LegendItem[] = [];
+    if (legend) {
+        legendItems.push({
             key: "recent",
-            label: t("legend.recent", { weeks }),
+            label: legend.recent,
             swatch: styles.recentSwatch,
-        },
-    ];
-    if (hasPrevious) {
-        legend.push({
+        });
+    }
+    if (legend && hasPrevious) {
+        legendItems.push({
             key: "previous",
-            label: t("legend.previous", { weeks }),
+            label: legend.previous,
             swatch: styles.previousSwatch,
         });
     }
@@ -282,7 +296,20 @@ export function Radar({ axes, weeks }: RadarProps) {
                                 )}
                                 style={labelStyle(index)}
                             >
-                                <Eyebrow noWrap>{t(`axes.${axis}`)}</Eyebrow>
+                                {axis === "killParticipation" ? (
+                                    <Tooltip
+                                        content={t("killParticipationName")}
+                                        description={t("killParticipationHint")}
+                                    >
+                                        <Eyebrow noWrap>
+                                            {t(`axes.${axis}`)}
+                                        </Eyebrow>
+                                    </Tooltip>
+                                ) : (
+                                    <Eyebrow noWrap>
+                                        {t(`axes.${axis}`)}
+                                    </Eyebrow>
+                                )}
                                 <div className={styles.figures}>
                                     <Typography
                                         as="span"
@@ -318,8 +345,12 @@ export function Radar({ axes, weeks }: RadarProps) {
                     })}
                 </div>
             </div>
-            {axes && (
-                <Legend size="xs" className={styles.legend} items={legend} />
+            {axes && legend && (
+                <Legend
+                    size="xs"
+                    className={styles.legend}
+                    items={legendItems}
+                />
             )}
         </>
     );

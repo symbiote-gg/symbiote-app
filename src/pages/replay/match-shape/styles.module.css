@@ -1,0 +1,9 @@
+@reference "@/index.css";
+
+.root {
+    @apply flex flex-col;
+}
+
+.body {
+    @apply flex flex-1 flex-col justify-center px-gutter pb-6;
+}

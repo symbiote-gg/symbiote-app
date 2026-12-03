@@ -2,7 +2,9 @@ use hots_replay_parser::summary::LOOPS_PER_SECOND;
 use sqlx::types::Json;
 use sqlx::{FromRow, SqlitePool};
 
-use crate::rating::kill_participation;
+use crate::db::stats::{PLAYER_GAME_COLUMNS, PLAYER_GAME_JOINS};
+use crate::match_shape;
+use crate::rating::{kill_participation, PlayerGame};
 use crate::role_performances;
 use crate::timeline;
 use crate::types::replay::{AwardInfo, ReplayDetail, ReplayPlayerDetail, TalentPick, TeamSummary};
@@ -125,6 +127,18 @@ pub async fn get_detail(
     .fetch_all(&mut *tx)
     .await?;
 
+    let game_players = sqlx::QueryBuilder::new(format!(
+        "SELECT {PLAYER_GAME_COLUMNS}, gp.player_id = r.owner_player_id AS is_owner
+         {PLAYER_GAME_JOINS}
+         JOIN replays r ON r.game_id = g.id
+         WHERE r.id = "
+    ))
+    .push_bind(id)
+    .push(" ORDER BY gp.slot")
+    .build_query_as::<PlayerGame>()
+    .fetch_all(&mut *tx)
+    .await?;
+
     detail.events_expired = detail.replay.timestamp.timestamp() < events_cutoff;
     if !detail.events_expired {
         let events = fetch_event_rows(&mut tx, id).await?;
@@ -170,6 +184,7 @@ pub async fn get_detail(
     detail.owner_kill_participation = owner_kill_participation(&detail);
     detail.role_performances =
         role_performances::compare(&detail.players, detail.replay.owner_team, detail.hero_role);
+    detail.match_shape = match_shape::compute(&game_players);
 
     Ok(Some(detail))
 }

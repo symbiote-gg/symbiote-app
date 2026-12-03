@@ -4,6 +4,19 @@
     @apply flex flex-col items-start gap-stack;
 }
 
+/* A flex row rather than the chat row's grid, so either card left alone fills it. */
+.shapeRow {
+    @apply flex flex-col gap-stack self-stretch xl:flex-row;
+}
+
+.shapeRow > * {
+    @apply min-w-0 xl:flex-[1_1_0%];
+}
+
+.shapeRow > :last-child {
+    @apply xl:flex-[1.6_1_0%];
+}
+
 .chatRow {
     @apply grid gap-stack self-stretch xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)];
 }

@@ -39,6 +39,7 @@ export interface HeaderProps {
 interface HeaderStat {
     label: string;
     value: ReactNode;
+    tooltip?: { name: string; hint: string };
 }
 
 export function Header({ replay, owner, allyTeam }: HeaderProps) {
@@ -82,7 +83,14 @@ export function Header({ replay, owner, allyTeam }: HeaderProps) {
 
     const stats: HeaderStat[] = [
         { label: t("replay.kad"), value: kad },
-        { label: t("replay.killParticipation"), value: killParticipation },
+        {
+            label: t("replay.killParticipation"),
+            value: killParticipation,
+            tooltip: {
+                name: t("radar.killParticipationName"),
+                hint: t("radar.killParticipationHint"),
+            },
+        },
         {
             label: t("replay.heroDamage"),
             value: compact(owner?.heroDamage),
@@ -295,10 +303,21 @@ export function Header({ replay, owner, allyTeam }: HeaderProps) {
                                 )}
                             </div>
                             <dl className={styles.panel}>
-                                {stats.map(({ label, value }) => (
+                                {stats.map(({ label, value, tooltip }) => (
                                     <Stat
                                         key={label}
-                                        label={label}
+                                        label={
+                                            tooltip ? (
+                                                <Tooltip
+                                                    content={tooltip.name}
+                                                    description={tooltip.hint}
+                                                >
+                                                    {label}
+                                                </Tooltip>
+                                            ) : (
+                                                label
+                                            )
+                                        }
                                         className={styles.stat}
                                     >
                                         {value}

@@ -1,5 +1,7 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 
+import type { ShapeAxisRow } from "./stats";
+
 export type Mode =
     | "quick_match"
     | "versus_ai"
@@ -444,6 +446,7 @@ export type ReplayDetail = Omit<
     teams: [TeamSummary, TeamSummary];
     ownerKillParticipation: number | null;
     rolePerformances: RolePerformance[];
+    matchShape: ShapeAxisRow[];
     flow: GameFlow | null;
     onDisk: boolean;
     eventsExpired: boolean;

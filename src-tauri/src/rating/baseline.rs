@@ -213,7 +213,7 @@ pub fn hero_weight(samples: usize) -> f64 {
 
 /// The share of `sorted` under the rate, ties counting half so a rate everyone
 /// shares sits in the middle.
-fn rank(sorted: &[f64], rate: f64) -> f64 {
+pub(crate) fn rank(sorted: &[f64], rate: f64) -> f64 {
     let below = sorted.partition_point(|&r| r < rate);
     let up_to = sorted.partition_point(|&r| r <= rate);
 

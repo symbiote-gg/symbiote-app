@@ -27,11 +27,3 @@
 .levelLine {
     @apply pointer-events-none absolute w-0 border-l border-side/45;
 }
-
-.levelLineAlly {
-    @apply top-0;
-}
-
-.levelLineEnemy {
-    @apply bottom-0;
-}

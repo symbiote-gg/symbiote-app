@@ -18,6 +18,7 @@ export interface RecentFormProps {
 export function RecentForm({ scope }: RecentFormProps) {
     const t = useTranslations("profile.recentForm");
     const tRoles = useTranslations("roles");
+    const tRadar = useTranslations("radar");
     const { data, error } = useQuery(recentFormQuery(scope));
     const [role, setRole] = useState<HeroRole | null>(null);
     const [roleScope, setRoleScope] = useState(scope);
@@ -34,6 +35,10 @@ export function RecentForm({ scope }: RecentFormProps) {
     const form = roleForm ?? data?.all;
     const rated = form?.axes.some((row) => row.recent !== null);
     const weeks = (data?.windowDays ?? 0) / 7;
+    const legend = {
+        recent: tRadar("legend.recent", { weeks }),
+        previous: tRadar("legend.previous", { weeks }),
+    };
 
     const options =
         data?.roles.map((form) => ({
@@ -73,7 +78,7 @@ export function RecentForm({ scope }: RecentFormProps) {
                 <div className={styles.body}>
                     <Radar
                         axes={form && rated ? form.axes : null}
-                        weeks={weeks}
+                        legend={legend}
                     />
                 </div>
             )}

@@ -21,6 +21,7 @@ export interface HeroFormProps {
 export function HeroForm({ heroId, hero, role, scope }: HeroFormProps) {
     const t = useTranslations("hero.form");
     const tRoles = useTranslations("roles");
+    const tRadar = useTranslations("radar");
     const { data, error } = useQuery(heroFormQuery(heroId, scope));
 
     if (error) return null;
@@ -28,6 +29,10 @@ export function HeroForm({ heroId, hero, role, scope }: HeroFormProps) {
     const form = data?.all;
     const rated = form?.axes.some((row) => row.recent !== null);
     const weeks = (data?.windowDays ?? 0) / 7;
+    const legend = {
+        recent: tRadar("legend.recent", { weeks }),
+        previous: tRadar("legend.previous", { weeks }),
+    };
 
     return (
         <Card className={styles.root}>
@@ -60,7 +65,7 @@ export function HeroForm({ heroId, hero, role, scope }: HeroFormProps) {
                 <div className={styles.body}>
                     <Radar
                         axes={form && rated ? form.axes : null}
-                        weeks={weeks}
+                        legend={legend}
                     />
                 </div>
             )}

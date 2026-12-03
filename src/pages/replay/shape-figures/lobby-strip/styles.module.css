@@ -1,0 +1,38 @@
+@reference "@/index.css";
+
+.root {
+    @apply relative flex h-8 items-center;
+}
+
+.track {
+    @apply h-1 w-full rounded-sm bg-fg/6;
+}
+
+.spot {
+    @apply absolute top-1/2 flex size-6 -translate-1/2;
+}
+
+.spot:hover {
+    @apply z-10;
+}
+
+/* A tie's portraits share one cell, the owner's last and on top. */
+.stack {
+    @apply grid;
+}
+
+.stack > * {
+    grid-area: 1 / 1;
+}
+
+.tip {
+    @apply flex flex-col gap-0.5;
+}
+
+.tipName {
+    @apply font-semibold;
+}
+
+.tipHero {
+    @apply text-fg-muted;
+}

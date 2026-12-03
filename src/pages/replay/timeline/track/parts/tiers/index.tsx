@@ -2,7 +2,7 @@ import classNames from "classnames";
 import { useTranslations } from "use-intl";
 
 import { sideClasses } from "@/ui";
-import { AXIS, AXIS_GAP } from "@/utils/timeline/constants";
+import { AXIS, AXIS_GAP, TIER_INSET } from "@/utils/timeline/constants";
 import { position } from "@/utils/timeline/layout";
 import { type LevelCurve, tiersReached } from "@/utils/timeline/levels";
 
@@ -19,18 +19,12 @@ export function Tiers({ curves, duration }: TiersProps) {
     return tiersReached(curves, duration).map((reached) => (
         <span
             key={`${reached.side}-${reached.level}`}
-            className={classNames(
-                styles.levelLine,
-                sideClasses(reached.side),
-                reached.side === "ally"
-                    ? styles.levelLineAlly
-                    : styles.levelLineEnemy,
-            )}
+            className={classNames(styles.levelLine, sideClasses(reached.side))}
             style={{
                 left: position(reached.time, duration),
                 ...(reached.side === "ally"
-                    ? { height: AXIS - AXIS_GAP }
-                    : { top: AXIS + AXIS_GAP }),
+                    ? { top: TIER_INSET, height: AXIS - AXIS_GAP - TIER_INSET }
+                    : { top: AXIS + AXIS_GAP, bottom: TIER_INSET }),
             }}
         >
             <span

@@ -83,14 +83,10 @@ async fn main_role(conn: &mut SqliteConnection, scope: Scope) -> sqlx::Result<Op
     query.build_query_scalar().fetch_optional(conn).await
 }
 
-/// Every player of the games in `scope`, a game's players together and the games in
-/// the order played. A player is the owner in the games they have a replay of.
-pub(crate) async fn scored_players(
-    conn: &mut SqliteConnection,
-    scope: Scope,
-) -> sqlx::Result<Vec<PlayerGame>> {
-    let mut query = sqlx::QueryBuilder::new(
-        "SELECT g.id AS game_id, g.timestamp, g.duration, gp.team, gp.hero_id, h.slug AS hero_slug,
+/// A [`PlayerGame`]'s columns but `is_owner`, over [`PLAYER_GAME_JOINS`].
+pub(crate) const PLAYER_GAME_COLUMNS: &str =
+    "g.id AS game_id, gp.player_id, g.timestamp, g.duration, gp.team, gp.hero_id,
+             h.slug AS hero_slug,
              h.role AS hero_role,
              gp.takedowns AS takedowns,
              gp.deaths AS deaths,
@@ -112,17 +108,28 @@ pub(crate) async fn scored_players(
              gp.protection AS protection,
              gp.time_dead_secs,
              gp.merc_camp_captures AS merc_captures,
+             p.toon LIKE 'ai-%' AS is_ai";
+
+pub(crate) const PLAYER_GAME_JOINS: &str = "FROM games g
+         JOIN games_players gp ON gp.game_id = g.id
+         JOIN players p ON p.id = gp.player_id
+         JOIN heroes h ON h.id = gp.hero_id";
+
+/// Every player of the games in `scope`, a game's players together and the games in
+/// the order played. A player is the owner in the games they have a replay of.
+pub(crate) async fn scored_players(
+    conn: &mut SqliteConnection,
+    scope: Scope,
+) -> sqlx::Result<Vec<PlayerGame>> {
+    let mut query = sqlx::QueryBuilder::new(format!(
+        "SELECT {PLAYER_GAME_COLUMNS},
              EXISTS (
                  SELECT 1 FROM replays r
                  WHERE r.game_id = g.id AND r.owner_player_id = gp.player_id
-             ) AS is_owner,
-             p.toon LIKE 'ai-%' AS is_ai
-         FROM games g
-         JOIN games_players gp ON gp.game_id = g.id
-         JOIN players p ON p.id = gp.player_id
-         JOIN heroes h ON h.id = gp.hero_id
-         WHERE g.id IN (",
-    );
+             ) AS is_owner
+         {PLAYER_GAME_JOINS}
+         WHERE g.id IN ("
+    ));
     scope.push_game_ids(&mut query);
 
     query

@@ -158,13 +158,35 @@ export type FormAxis =
     | "xp"
     | "killParticipation"
     | "survival"
-    | "camps";
+    | "healing";
 
 export type FormAxisRow = {
     axis: FormAxis;
     /** From 0 to 100, 50 being the owner's usual game. */
     recent: number | null;
     previous: number | null;
+};
+
+export type ShapeAxisRow = {
+    axis: FormAxis;
+    /** From 0 to 100 by the owner's rank among the match's players. */
+    value: number | null;
+    figure: ShapeFigure | null;
+};
+
+/** The owner's number behind an axis, their place in the lobby, and the best. */
+export type ShapeFigure = {
+    value: number;
+    place: number;
+    leaderId: number;
+    leaderValue: number;
+    /** Every player with the number, the owner included. */
+    lobby: LobbyFigure[];
+};
+
+export type LobbyFigure = {
+    playerId: number;
+    value: number;
 };
 
 export type FormWindows = {

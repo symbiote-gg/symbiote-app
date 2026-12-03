@@ -2,6 +2,8 @@ export const TRACK_HEIGHT = 460;
 export const AXIS = TRACK_HEIGHT / 2;
 export const TICK_Y = 11;
 export const AXIS_GAP = 1;
+/** Keeps level badges off the track's edges, where WebKitGTK clips the layer's last pixel row. */
+export const TIER_INSET = 2;
 export const CAMP_Y = 22;
 
 export const BAND_Y = {
