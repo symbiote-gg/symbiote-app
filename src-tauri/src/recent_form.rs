@@ -62,6 +62,7 @@ impl OwnerGame<'_> {
 }
 
 struct ScoredGame {
+    hero_id: i64,
     role: HeroRole,
     ended: DateTime<Utc>,
     axes: [Option<f64>; AXES.len()],
@@ -85,6 +86,7 @@ fn score_game(game: &OwnerGame, baseline: &Baseline) -> ScoredGame {
     });
 
     ScoredGame {
+        hero_id: game.player.hero_id,
         role: game.role,
         ended: game.ended,
         axes,
@@ -128,12 +130,8 @@ fn windows<'a>(games: impl Iterator<Item = &'a ScoredGame>, end: DateTime<Utc>) 
     }
 }
 
-/// Ranks the owner's games in `players` among each other and averages the ones
-/// ended in the four weeks up to their last game, and the four before them.
-///
-/// The windows follow the last game rather than today, so a break from playing
-/// doesn't empty them.
-pub fn compute(players: &[PlayerGame]) -> RecentForm {
+/// Ranks the owner's games in `players` among each other.
+fn scored(players: &[PlayerGame]) -> Vec<ScoredGame> {
     let games: Vec<_> = players
         .chunk_by(|a, b| a.game_id == b.game_id)
         .map(|game| (game, game_totals(game)))
@@ -159,16 +157,36 @@ pub fn compute(players: &[PlayerGame]) -> RecentForm {
         })
         .collect();
 
-    let scored: Vec<_> = owned
+    owned
         .iter()
         .map(|game| score_game(game, &baseline))
-        .collect();
+        .collect()
+}
 
-    let end = scored
-        .iter()
+/// The windows follow the last game rather than today, so a break from playing
+/// doesn't empty them.
+fn last_ended<'a>(games: impl Iterator<Item = &'a ScoredGame>) -> DateTime<Utc> {
+    games
         .map(|game| game.ended)
         .max()
-        .unwrap_or(DateTime::UNIX_EPOCH);
+        .unwrap_or(DateTime::UNIX_EPOCH)
+}
+
+fn form(all: FormWindows, roles: Vec<RoleForm>) -> RecentForm {
+    RecentForm {
+        all,
+        roles,
+        min_games: MIN_GAMES,
+        min_baseline_games: MIN_OWN_GAMES,
+        window_days: WINDOW_DAYS,
+    }
+}
+
+/// Averages the owner's games in `players` ended in the four weeks up to their last
+/// game, and the four before them.
+pub fn compute(players: &[PlayerGame]) -> RecentForm {
+    let scored = scored(players);
+    let end = last_ended(scored.iter());
 
     let roles = HeroRole::ALL
         .into_iter()
@@ -179,13 +197,16 @@ pub fn compute(players: &[PlayerGame]) -> RecentForm {
         .filter(|role| role.form.axes.iter().any(|row| row.recent.is_some()))
         .collect();
 
-    RecentForm {
-        all: windows(scored.iter(), end),
-        roles,
-        min_games: MIN_GAMES,
-        min_baseline_games: MIN_OWN_GAMES,
-        window_days: WINDOW_DAYS,
-    }
+    form(windows(scored.iter(), end), roles)
+}
+
+/// The owner's games on one hero, in the weeks up to their last game on it. They are
+/// still ranked among all the owner's games, as a hero with few leans on its role's.
+pub fn compute_hero(players: &[PlayerGame], hero_id: i64) -> RecentForm {
+    let scored = scored(players);
+    let hero = || scored.iter().filter(|game| game.hero_id == hero_id);
+
+    form(windows(hero(), last_ended(hero())), Vec::new())
 }
 
 #[cfg(test)]
@@ -377,5 +398,30 @@ mod tests {
 
         let form = compute(&players);
         assert_eq!(axis(&form.all, FormAxis::Camps).recent, None);
+    }
+
+    #[test]
+    fn a_hero_windows_follow_its_own_last_game() {
+        // Jaina last played 100 days ago, Muradin since.
+        let players: Vec<_> = (1..=12)
+            .flat_map(|id| game(id, id + 100, JAINA, 30_000))
+            .chain((13..=24).flat_map(|id| game(id, id - 12, MURADIN, 15_000)))
+            .collect();
+
+        let form = compute_hero(&players, JAINA);
+        assert_eq!(form.all.recent_games, 12);
+        assert_eq!(axis(&form.all, FormAxis::HeroDamage).recent, Some(50));
+        assert!(form.roles.is_empty());
+    }
+
+    #[test]
+    fn a_hero_window_leaves_out_other_heroes() {
+        let players: Vec<_> = (1..=12)
+            .flat_map(|id| game(id, id, JAINA, 30_000))
+            .chain((13..=18).flat_map(|id| game(id, id - 12, MURADIN, 15_000)))
+            .collect();
+
+        let form = compute_hero(&players, JAINA);
+        assert_eq!(form.all.recent_games, 12);
     }
 }

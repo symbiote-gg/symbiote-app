@@ -190,7 +190,7 @@ export interface RadarProps {
 }
 
 export function Radar({ axes, weeks }: RadarProps) {
-    const t = useTranslations("profile.recentForm");
+    const t = useTranslations("radar");
     const format = useFormatter();
 
     const rows = AXES.map((axis) => axes?.find((row) => row.axis === axis));

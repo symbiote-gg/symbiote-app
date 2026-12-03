@@ -6,8 +6,8 @@ import { useTranslations } from "use-intl";
 import { recentFormQuery } from "@/api/queries";
 import type { HeroRole } from "@/api/replays";
 import type { ScoreScope } from "@/api/stats";
+import { Radar } from "@/components";
 import { Card, CardHeader, EmptyState, Select } from "@/ui";
-import { Radar } from "./radar";
 
 import styles from "./styles.module.css";
 

@@ -47,6 +47,7 @@
 /* Everything past the trend starts below the fold, so its layout and paint
    wait until it scrolls into view instead of landing in the mount frame. */
 .bests,
+.form,
 .talents,
 .maps,
 .teamShare,
@@ -56,7 +57,11 @@
 }
 
 .bests {
-    contain-intrinsic-block-size: auto 16rem;
+    contain-intrinsic-block-size: auto 24rem;
+}
+
+.form {
+    contain-intrinsic-block-size: auto 28rem;
 }
 .talents {
     contain-intrinsic-block-size: auto 40rem;
@@ -80,7 +85,11 @@
 }
 
 .bests {
-    @apply xl:col-span-12;
+    @apply xl:col-span-7;
+}
+
+.form {
+    @apply xl:col-span-5;
 }
 
 .maps {

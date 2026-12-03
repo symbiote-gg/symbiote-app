@@ -79,7 +79,7 @@ export function Bests({ hero }: BestsProps) {
                 title={t("title")}
                 subtitle={t("subtitle", { hero: hero.name })}
             />
-            <BestTiles tiles={tiles} />
+            <BestTiles tiles={tiles} layout="pairs" />
         </Card>
     );
 }

@@ -64,6 +64,17 @@ pub async fn get_recent_form(pool: State<'_, SqlitePool>, scope: ScoreScope) -> 
     Ok(crate::db::stats::recent_form(&pool, scope).await?)
 }
 
+/// Compares the owner's last four weeks on a hero in the scope's modes with the four
+/// before.
+#[tauri::command]
+pub async fn get_hero_form(
+    pool: State<'_, SqlitePool>,
+    hero_id: i64,
+    scope: ScoreScope,
+) -> Result<RecentForm> {
+    Ok(crate::db::stats::hero_form(&pool, hero_id, scope).await?)
+}
+
 /// Sums up the owner's games ended since the app was opened.
 #[tauri::command]
 pub async fn get_session_record(

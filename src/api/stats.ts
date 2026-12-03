@@ -188,6 +188,9 @@ export type RecentForm = {
 export const getRecentForm = (scope: ScoreScope) =>
     invoke<RecentForm>("get_recent_form", { scope });
 
+export const getHeroForm = (heroId: number, scope: ScoreScope) =>
+    invoke<RecentForm>("get_hero_form", { heroId, scope });
+
 export const getProfileScore = (scope: ScoreScope) =>
     invoke<ProfileScore>("get_profile_score", { scope });
 

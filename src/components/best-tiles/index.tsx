@@ -19,11 +19,14 @@ export type BestTile = {
     badge?: ReactNode;
 };
 
-export type BestTilesLayout = "row" | "grid";
+export type BestTilesLayout = "row" | "grid" | "pairs";
 
 export interface BestTilesProps {
     tiles: BestTile[];
-    /** A row keeps the tiles on one line at xl; a grid wraps them, for lists of any length. */
+    /**
+     * A row keeps the tiles on one line at xl; a grid wraps them, for lists of any
+     * length; pairs puts two to a line at xl, for a card sharing its row with another.
+     */
     layout?: BestTilesLayout;
 }
 

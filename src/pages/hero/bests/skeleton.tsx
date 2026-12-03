@@ -19,7 +19,7 @@ export function BestsSkeleton() {
                 title={t("title")}
                 subtitle={<Skeleton className={styles.subtitleBar} />}
             />
-            <BestTilesSkeleton count={TILES} />
+            <BestTilesSkeleton count={TILES} layout="pairs" />
         </Card>
     );
 }

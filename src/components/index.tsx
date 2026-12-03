@@ -22,6 +22,7 @@ export * from "./mode-filter";
 export * from "./mode-icon";
 export * from "./motes";
 export * from "./page";
+export * from "./radar";
 export * from "./replay-list-header";
 export * from "./replay-row";
 export * from "./result-chip";

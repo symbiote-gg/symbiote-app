@@ -1,0 +1,13 @@
+@reference "@/index.css";
+
+.root {
+    @apply flex flex-col;
+}
+
+.body {
+    @apply px-gutter pb-6;
+}
+
+.subtitleBar {
+    @apply w-56;
+}

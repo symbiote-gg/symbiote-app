@@ -8,6 +8,10 @@
     @apply grid-cols-2 md:grid-cols-3 xl:auto-cols-fr xl:grid-flow-col xl:grid-cols-none;
 }
 
+.pairs {
+    @apply grid-cols-2 md:grid-cols-3 xl:grid-cols-2;
+}
+
 .grid {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
 }

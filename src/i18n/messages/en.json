@@ -169,29 +169,16 @@
         "recentForm": {
             "title": "Recent form",
             "subtitle": "How your form changes over time. 50 is your usual game.",
-            "legend": {
-                "recent": "Your last {weeks} weeks of play",
-                "previous": "The {weeks} weeks before"
-            },
             "role": {
                 "label": "Role",
                 "all": "All roles",
                 "clear": "Show all roles"
             },
-            "axes": {
-                "heroDamage": "Hero dmg",
-                "siegeDamage": "Siege dmg",
-                "xp": "XP",
-                "killParticipation": "Kill part.",
-                "survival": "Survival",
-                "camps": "Camps"
-            },
             "empty": {
                 "title": "Not enough recent games",
                 "body": "Play {count, plural, one {# game} other {# games}} within {weeks} weeks to compare them with your usual game.",
                 "noBaseline": "Your usual game in a role is known after {count, plural, one {# game} other {# games}} in it."
-            },
-            "noValue": "-"
+            }
         },
         "score": {
             "title": "Symbiote score",
@@ -435,6 +422,15 @@
         "bests": {
             "title": "Personal bests",
             "subtitle": "Your best games on {hero}."
+        },
+        "form": {
+            "title": "Recent form",
+            "subtitle": "Your recent {hero} games. 50 is your usual game.",
+            "empty": {
+                "title": "Not enough recent games",
+                "body": "Play {count, plural, one {# game} other {# games}} of {hero} within {weeks} weeks to compare them with your usual game.",
+                "noBaseline": "Your usual {role} game is known after {count, plural, one {# game} other {# games}} in the role."
+            }
         },
         "maps": {
             "title": "Maps",
@@ -937,6 +933,21 @@
         "support": "Support",
         "melee_assassin": "Melee Assassin",
         "ranged_assassin": "Ranged Assassin"
+    },
+    "radar": {
+        "legend": {
+            "recent": "Your last {weeks} weeks of play",
+            "previous": "The {weeks} weeks before"
+        },
+        "axes": {
+            "heroDamage": "Hero dmg",
+            "siegeDamage": "Siege dmg",
+            "xp": "XP",
+            "killParticipation": "Kill part.",
+            "survival": "Survival",
+            "camps": "Camps"
+        },
+        "noValue": "-"
     },
     "about": {
         "title": "About",

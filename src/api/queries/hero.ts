@@ -9,7 +9,7 @@ import {
     getRandomBuild,
 } from "../heroes";
 import type { ReplayFilters } from "../replays";
-import type { ScoreScope } from "../stats";
+import { type ScoreScope, getHeroForm } from "../stats";
 import { queryKeys } from "./keys";
 import { preloadImage } from "./preload";
 
@@ -36,6 +36,23 @@ export const heroDetailQuery = (heroId: number, scope: ScoreScope) =>
             if (hero) await Promise.all(headerArt(hero).map(preloadImage));
             return hero;
         },
+    });
+
+const HERO_FORM_HERO_ID = queryKeys.stats.length + 2;
+
+export const heroFormQuery = (heroId: number, scope: ScoreScope) =>
+    queryOptions({
+        queryKey: [...queryKeys.stats, "heroes", "form", heroId, scope],
+        gcTime: Infinity,
+        // The windows end at the hero's last game, so only a new game moves them.
+        staleTime: 60 * 60 * 1000,
+        // Another scope morphs from the shape on screen, but another hero never
+        // shows the last one's.
+        placeholderData: (previous, query) =>
+            query?.queryKey[HERO_FORM_HERO_ID] === heroId
+                ? previous
+                : undefined,
+        queryFn: () => getHeroForm(heroId, scope),
     });
 
 export const heroListQuery = (filters: ReplayFilters) =>

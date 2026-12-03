@@ -158,6 +158,19 @@ pub async fn recent_form(pool: &SqlitePool, scope: ScoreScope) -> sqlx::Result<R
     Ok(crate::recent_form::compute(&players))
 }
 
+/// The owner's games on the hero in the scope's modes in the four weeks up to their
+/// last game on it against the four before, ranked among all their own games.
+pub async fn hero_form(
+    pool: &SqlitePool,
+    hero_id: i64,
+    scope: ScoreScope,
+) -> sqlx::Result<RecentForm> {
+    let mut conn = pool.acquire().await?;
+    let players = scored_players(&mut conn, Scope::of(scope)).await?;
+
+    Ok(crate::recent_form::compute_hero(&players, hero_id))
+}
+
 /// The owner's games ended since `session_start`, by hero and one by one, beside
 /// the career they add to.
 ///

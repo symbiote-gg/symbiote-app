@@ -15,6 +15,7 @@ import { Bests } from "./bests";
 import { BestsSkeleton } from "./bests/skeleton";
 import { Career } from "./career";
 import { CareerSkeleton } from "./career/skeleton";
+import { HeroForm } from "./form";
 import { GameLength } from "./game-length";
 import { Games } from "./games";
 import { GamesSkeleton } from "./games/skeleton";
@@ -81,6 +82,12 @@ export function HeroDetail() {
                             <div className={styles.bests}>
                                 <BestsSkeleton />
                             </div>
+                            <div className={styles.form}>
+                                <HeroForm
+                                    heroId={Number(heroId)}
+                                    scope={scope}
+                                />
+                            </div>
                         </div>
                     </>
                 )}
@@ -140,6 +147,14 @@ export function HeroDetail() {
                         )}
                         <div className={styles.bests}>
                             <Bests hero={hero} />
+                        </div>
+                        <div className={styles.form}>
+                            <HeroForm
+                                heroId={hero.heroId}
+                                hero={hero.name}
+                                role={hero.role}
+                                scope={scope}
+                            />
                         </div>
                         <div className={styles.talents}>
                             <Talents talents={hero.talents} />
