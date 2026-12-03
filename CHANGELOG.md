@@ -10,6 +10,9 @@ and this project adheres to
 
 ### Added
 
+- Add a recent form card to the hero page, comparing the last weeks of games on
+  the hero with the weeks before.
+- Add a legend and an animation to the recent form chart.
 - Add a weekly recap page, with the hero of the week, win streak, heroes, new
   bests, roles and players of the week, and a week picker.
 - Add a recap link to the navigation bar, with a new badge when the last week's
@@ -91,6 +94,10 @@ and this project adheres to
 
 ### Changed
 
+- Compare the recent form from the last game played rather than today, so a
+  break from playing doesn't empty it.
+- Simplify the weekly recap header, moving the week picker next to the title.
+- Rename the recap navigation link to weekly recaps.
 - Show up to 10 players in the profile most played with card.
 - Improve the hero and profile pages layouts.
 - Improve the cards descriptions and texts.
