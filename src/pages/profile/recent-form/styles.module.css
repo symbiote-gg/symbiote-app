@@ -9,7 +9,7 @@
 }
 
 .legend {
-    @apply mt-4 justify-center;
+    @apply mt-4;
 }
 
 .recentSwatch {

@@ -1,9 +1,11 @@
 import classNames from "classnames";
-import type { CSSProperties } from "react";
+import { type AnimationPlaybackControls, animate } from "motion";
+import { type CSSProperties, useEffect, useLayoutEffect, useRef } from "react";
 import { useFormatter, useTranslations } from "use-intl";
 
 import type { FormAxis, FormAxisRow } from "@/api/stats";
 import { Eyebrow, Legend, type LegendItem, Skeleton, Typography } from "@/ui";
+import { EASE_SETTLE_CURVE, TRAVEL_MS, reducedMotion } from "@/utils/motion";
 
 import styles from "./styles.module.css";
 
@@ -78,6 +80,109 @@ function deltaTone(delta: number) {
     return styles.drop;
 }
 
+type Values = (number | null)[];
+
+interface Shape {
+    recent: Values;
+    previous: Values;
+}
+
+const sameValues = (a: Values, b: Values) =>
+    a.length === b.length && a.every((value, index) => value === b[index]);
+
+const sameShape = (a: Shape | null, b: Shape | null) =>
+    a === b ||
+    (a !== null &&
+        b !== null &&
+        sameValues(a.recent, b.recent) &&
+        sameValues(a.previous, b.previous));
+
+// An axis gaining or losing its rating grows out of or shrinks into the centre.
+const blend = (from: Values, to: Values, progress: number) =>
+    to.map((value, index) => {
+        const start = from[index] ?? 0;
+        return start + ((value ?? 0) - start) * progress;
+    });
+
+interface Morph {
+    target: Shape | null;
+    shown: Shape | null;
+    tween: AnimationPlaybackControls | null;
+}
+
+// Drawn here and not through React, so a change morphs from whatever is on
+// screen, mid-tween included.
+function useMorph(target: Shape | null) {
+    const recentRef = useRef<SVGPolygonElement>(null);
+    const previousRef = useRef<SVGPolygonElement>(null);
+    const dotsRef = useRef<SVGGElement>(null);
+    const morph = useRef<Morph>({ target: null, shown: null, tween: null });
+
+    useLayoutEffect(() => {
+        const state = morph.current;
+        if (sameShape(state.target, target)) return;
+
+        state.target = target;
+        state.tween?.stop();
+        state.tween = null;
+
+        if (!target) {
+            state.shown = null;
+            return;
+        }
+
+        const draw = (shape: Shape) => {
+            recentRef.current?.setAttribute("points", polygon(shape.recent));
+            previousRef.current?.setAttribute(
+                "points",
+                polygon(shape.previous),
+            );
+
+            const dots = dotsRef.current?.children ?? [];
+            shape.recent.forEach((value, index) => {
+                const dot = dots[index];
+                if (!dot) return;
+
+                if (value === null) {
+                    dot.setAttribute("display", "none");
+                    return;
+                }
+
+                const { x, y } = point(index, value);
+                dot.removeAttribute("display");
+                dot.setAttribute("cx", String(x));
+                dot.setAttribute("cy", String(y));
+            });
+
+            state.shown = shape;
+        };
+
+        const from = state.shown;
+        if (!from || reducedMotion()) {
+            draw(target);
+            return;
+        }
+
+        state.tween = animate(0, 1, {
+            duration: TRAVEL_MS / 1000,
+            ease: [...EASE_SETTLE_CURVE],
+            onUpdate: (progress) =>
+                draw({
+                    recent: blend(from.recent, target.recent, progress),
+                    previous: blend(from.previous, target.previous, progress),
+                }),
+            onComplete: () => {
+                draw(target);
+                state.tween = null;
+            },
+        });
+    });
+
+    useEffect(() => () => morph.current.tween?.stop(), []);
+
+    return { recentRef, previousRef, dotsRef };
+}
+
 export interface RadarProps {
     /** Null while loading. */
     axes: FormAxisRow[] | null;
@@ -92,6 +197,10 @@ export function Radar({ axes, weeks }: RadarProps) {
     const recent = rows.map((row) => row?.recent ?? null);
     const previous = rows.map((row) => row?.previous ?? null);
     const hasPrevious = rows.some((row) => row && row.previous !== null);
+
+    const { recentRef, previousRef, dotsRef } = useMorph(
+        axes ? { recent, previous } : null,
+    );
 
     const legend: LegendItem[] = [
         {
@@ -135,32 +244,25 @@ export function Radar({ axes, weeks }: RadarProps) {
                                 />
                             );
                         })}
-                        {hasPrevious && (
-                            <polygon
-                                className={styles.previous}
-                                points={polygon(previous)}
-                            />
-                        )}
                         {axes && (
                             <>
                                 <polygon
-                                    className={styles.recent}
-                                    points={polygon(recent)}
+                                    ref={previousRef}
+                                    className={styles.previous}
                                 />
-                                {rows.map((row, index) => {
-                                    if (row?.recent == null) return null;
-
-                                    const { x, y } = point(index, row.recent);
-                                    return (
+                                <polygon
+                                    ref={recentRef}
+                                    className={styles.recent}
+                                />
+                                <g ref={dotsRef}>
+                                    {AXES.map((axis) => (
                                         <circle
-                                            key={row.axis}
+                                            key={axis}
                                             className={styles.dot}
-                                            cx={x}
-                                            cy={y}
                                             r={3.5}
                                         />
-                                    );
-                                })}
+                                    ))}
+                                </g>
                             </>
                         )}
                     </svg>
