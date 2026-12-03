@@ -2,7 +2,7 @@
 
 .root {
     --tone: var(--color-fg-muted);
-    @apply relative flex flex-col self-stretch overflow-hidden rounded-xl border;
+    @apply relative flex flex-col self-stretch overflow-hidden rounded-2xl border;
     border-color: color-mix(in oklab, var(--tone) 40%, var(--color-line));
 }
 
@@ -53,7 +53,7 @@
 }
 
 .content {
-    @apply @container/header relative flex w-full flex-col justify-between gap-16 px-gutter pt-5 pb-6;
+    @apply @container/header relative flex w-full flex-col justify-between gap-16 px-gutter pt-6 pb-6;
 }
 
 .toolbar {

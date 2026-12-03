@@ -4,7 +4,7 @@ import styles from "./styles.module.css";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost";
 
-export type ButtonSize = "sm" | "md" | "icon" | "iconSm";
+export type ButtonSize = "sm" | "md" | "icon" | "iconMd" | "iconSm";
 
 export const buttonClassName = (
     variant: ButtonVariant,

@@ -64,7 +64,7 @@ export function HeaderBodySkeleton() {
 
     return (
         <div className={styles.body}>
-            <TimePanelSkeleton title={t("thisWeek")} />
+            <TimePanelSkeleton />
             <div className={styles.tiles}>
                 {tiles.map(({ key, icon, label }) => (
                     <StatTile

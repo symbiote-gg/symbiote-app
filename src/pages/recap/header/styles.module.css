@@ -30,6 +30,12 @@
     --glow: var(--color-loss);
 }
 
+.root[data-tone="loading"] {
+    --accent: var(--color-fg-muted);
+    --glow: transparent;
+    border-color: var(--color-line);
+}
+
 .motes {
     @apply pointer-events-none absolute top-0 right-0 -z-10 h-48 w-[60%];
     will-change: transform;
@@ -43,20 +49,8 @@
     @apply flex min-w-0 flex-col gap-3;
 }
 
-.eyebrow {
-    @apply flex items-center gap-2;
-}
-
-.eyebrow .icon {
-    @apply size-4 text-accent;
-}
-
-.eyebrow .label {
-    @apply text-accent;
-}
-
 .nav {
-    @apply ml-2 flex items-center gap-1;
+    @apply flex items-center gap-1;
 }
 
 .titles .range {
@@ -156,10 +150,6 @@
 .score {
     --tone: var(--rank-text);
     --card-icon: var(--rank);
-}
-
-.subtitleBar {
-    @apply w-80;
 }
 
 .rateBar {

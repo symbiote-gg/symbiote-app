@@ -24,6 +24,15 @@
     @apply size-5;
 }
 
+/* As tall as a FilterTrigger, to sit beside a select. */
+.iconMd {
+    @apply size-9 justify-center;
+}
+
+.iconMd svg {
+    @apply size-4;
+}
+
 .iconSm {
     @apply rounded-md p-1.5;
 }

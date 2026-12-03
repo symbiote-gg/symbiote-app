@@ -14,6 +14,16 @@
     @apply text-accent;
 }
 
+/* Not tinted until the data says what the page is about. */
+.root.loading {
+    @apply border-line bg-surface;
+    background-image: none;
+}
+
+.root.loading .title {
+    @apply text-fg-muted;
+}
+
 .root .total {
     @apply -mt-2 text-6xl leading-none font-extrabold text-accent;
     font-stretch: 75%;

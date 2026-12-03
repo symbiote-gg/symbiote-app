@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import {
-    CalendarDays,
     ChevronLeft,
     ChevronRight,
     Crown,
@@ -36,14 +35,12 @@ import {
     EmptyState,
     ErrorMessage,
     Eyebrow,
-    Skeleton,
     StatTile,
     Typography,
     WinRate,
     rolling,
     rollingChunks,
 } from "@/ui";
-import { hoursAndMinutes } from "@/utils/dates";
 import { heroAccentStyle } from "@/utils/hero-accent";
 import { isJudged, sessionRateChange, winRate } from "@/utils/hero-stats";
 import { HeaderBodySkeleton, ResultSkeleton } from "./skeleton";
@@ -121,13 +118,6 @@ function longestWinRun(games: SessionGame[]) {
     return best;
 }
 
-function weekChange(games: number, previous: number) {
-    if (previous === 0) return "none";
-    if (games > previous) return "more";
-    if (games < previous) return "fewer";
-    return "same";
-}
-
 export interface RecapHeaderProps {
     week: string;
     latest: string;
@@ -159,6 +149,8 @@ export function RecapHeader({ week, latest, recap, error }: RecapHeaderProps) {
 
     const onNext = () => setLocation(`/recap/${next}`);
 
+    const loading = !recap && !error;
+
     const record = recap?.record;
     const played = !!record && record.games.length > 0;
 
@@ -171,67 +163,39 @@ export function RecapHeader({ week, latest, recap, error }: RecapHeaderProps) {
               ? "win"
               : "loss";
 
-    const loading = !recap && !error;
     const hero = played ? heroOfWeek(record.heroes) : null;
 
-    const subtitle =
-        played &&
-        t("subtitle", {
-            games: record.games.length,
-            ...hoursAndMinutes(record.duration),
-            change: weekChange(record.games.length, recap.previousGames),
-            diff: Math.abs(record.games.length - recap.previousGames),
-        });
-
     return (
-        <header className={styles.root} data-tone={tone}>
+        <header className={styles.root} data-tone={loading ? "loading" : tone}>
             <Motes colors={MOTE_COLORS} className={styles.motes} />
             <div className={styles.identity}>
                 <div className={styles.titles}>
-                    <div className={styles.eyebrow}>
-                        <CalendarDays aria-hidden className={styles.icon} />
-                        <Eyebrow className={styles.label}>
-                            {t("eyebrow")}
-                        </Eyebrow>
-                        <div className={styles.nav}>
-                            <Button
-                                variant="secondary"
-                                size="iconSm"
-                                aria-label={t("previous")}
-                                disabled={!previous}
-                                {...previousPrefetch}
-                                onClick={onPrevious}
-                            >
-                                <ChevronLeft />
-                            </Button>
-                            <WeekSelect
-                                week={week}
-                                latest={latest}
-                                weeks={weeks}
-                            />
-                            <Button
-                                variant="secondary"
-                                size="iconSm"
-                                aria-label={t("next")}
-                                disabled={!next}
-                                {...nextPrefetch}
-                                onClick={onNext}
-                            >
-                                <ChevronRight />
-                            </Button>
-                        </div>
+                    <div className={styles.nav}>
+                        <Button
+                            variant="secondary"
+                            size="iconMd"
+                            aria-label={t("previous")}
+                            disabled={!previous}
+                            {...previousPrefetch}
+                            onClick={onPrevious}
+                        >
+                            <ChevronLeft />
+                        </Button>
+                        <WeekSelect week={week} latest={latest} weeks={weeks} />
+                        <Button
+                            variant="secondary"
+                            size="iconMd"
+                            aria-label={t("next")}
+                            disabled={!next}
+                            {...nextPrefetch}
+                            onClick={onNext}
+                        >
+                            <ChevronRight />
+                        </Button>
                     </div>
                     <Typography as="h1" display className={styles.range}>
                         {range}
                     </Typography>
-                    {subtitle && (
-                        <Typography variant="secondary">{subtitle}</Typography>
-                    )}
-                    {loading && (
-                        <Typography variant="secondary">
-                            <Skeleton className={styles.subtitleBar} />
-                        </Typography>
-                    )}
                 </div>
 
                 {played && (
@@ -351,12 +315,7 @@ function HeaderBody({ recap }: HeaderBodyProps) {
 
     return (
         <div className={styles.body}>
-            <TimePanel
-                totals={recap.totals}
-                mvps={mvps}
-                title={t("thisWeek")}
-                aliveColor="primary"
-            />
+            <TimePanel totals={recap.totals} mvps={mvps} aliveColor="primary" />
             <CareerTiles
                 totals={recap.totals}
                 healing="team"

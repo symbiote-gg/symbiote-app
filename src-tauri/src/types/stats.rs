@@ -433,6 +433,4 @@ pub struct WeeklyRecap {
     pub teammates: Vec<Teammate>,
     /// Over the week's games in every mode, as `record.games`.
     pub totals: HeroTotals,
-    /// The week before, to tell how much more or less was played.
-    pub previous_games: i64,
 }

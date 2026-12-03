@@ -304,7 +304,6 @@ export type WeeklyRecap = {
     teammates: Teammate[];
     /** Over the week's games in every mode, as `record.games`. */
     totals: CareerTotals;
-    previousGames: number;
 };
 
 /** `week` is the local Monday it starts on, as `YYYY-MM-DD`. */

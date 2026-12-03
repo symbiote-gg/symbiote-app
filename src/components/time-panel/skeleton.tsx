@@ -1,3 +1,4 @@
+import classNames from "classnames";
 import { useTranslations } from "use-intl";
 
 import { Eyebrow, Skeleton, Stat, Typography } from "@/ui";
@@ -14,7 +15,7 @@ export function TimePanelSkeleton({ title }: TimePanelSkeletonProps) {
     const t = useTranslations("career");
 
     return (
-        <div className={styles.root}>
+        <div className={classNames(styles.root, styles.loading)}>
             <Eyebrow className={styles.title}>
                 {title ?? t("timePlayed")}
             </Eyebrow>

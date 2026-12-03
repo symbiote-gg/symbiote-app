@@ -11,9 +11,8 @@ use crate::types::stats::{ScoreScope, WeeklyRecap, WindowScore};
 
 const TEAMMATES_LIMIT: i64 = 10;
 
-/// A week's bounds and the start of the week before.
+/// A week's bounds.
 pub struct Week {
-    pub previous: DateTime<Utc>,
     pub start: DateTime<Utc>,
     pub end: DateTime<Utc>,
 }
@@ -24,7 +23,6 @@ impl Week {
     /// [`played_weeks`] splits them.
     pub fn local(monday: NaiveDate) -> Self {
         Self {
-            previous: local_midnight(monday - Days::new(7)),
             start: local_midnight(monday),
             end: local_midnight(monday + Days::new(7)),
         }
@@ -45,11 +43,7 @@ fn local_midnight(day: NaiveDate) -> DateTime<Utc> {
 
 /// Sums up the owner's games ended in `week`, all read from the same snapshot.
 pub async fn weekly_recap(pool: &SqlitePool, week: Week) -> sqlx::Result<WeeklyRecap> {
-    let Week {
-        previous,
-        start,
-        end,
-    } = week;
+    let Week { start, end } = week;
     let mut tx = pool.begin().await?;
 
     let record = window_record(&mut tx, start, Some(end)).await?;
@@ -67,14 +61,6 @@ pub async fn weekly_recap(pool: &SqlitePool, week: Week) -> sqlx::Result<WeeklyR
         profile_score::window(&players, start, end)
     };
 
-    let previous_games: i64 = Scope::career()
-        .ended_since(previous)
-        .ended_before(start)
-        .owner_games("SELECT COUNT(*)")
-        .build_query_scalar()
-        .fetch_one(&mut *tx)
-        .await?;
-
     tx.commit().await?;
 
     Ok(WeeklyRecap {
@@ -83,7 +69,6 @@ pub async fn weekly_recap(pool: &SqlitePool, week: Week) -> sqlx::Result<WeeklyR
         record,
         bests,
         teammates,
-        previous_games,
     })
 }
 
@@ -114,7 +99,6 @@ mod tests {
 
     fn week(start: i64) -> Week {
         Week {
-            previous: at(start - 7 * DAY),
             start: at(start),
             end: at(start + 7 * DAY),
         }
@@ -148,7 +132,6 @@ mod tests {
         assert_eq!(recap.totals.games, 2);
         assert_eq!(recap.totals.total_duration, 1_500);
         assert_eq!(recap.record.career_wins + recap.record.career_losses, 3);
-        assert_eq!(recap.previous_games, 1);
 
         let hero = &recap.record.heroes[0];
         assert_eq!(hero.duration, 1_500);
@@ -246,10 +229,6 @@ mod tests {
             assert_eq!(
                 local(week.end),
                 (monday + Days::new(7)).and_hms_opt(0, 0, 0).unwrap()
-            );
-            assert_eq!(
-                local(week.previous),
-                (monday - Days::new(7)).and_hms_opt(0, 0, 0).unwrap()
             );
         }
     }

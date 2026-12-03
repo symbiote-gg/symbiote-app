@@ -3,7 +3,7 @@
         "home": "Home",
         "replays": "Replays",
         "profile": "Profile",
-        "recap": "Recap",
+        "recap": "Weekly recaps",
         "new": "New",
         "heroes": "Heroes",
         "about": "About",
@@ -53,19 +53,16 @@
         }
     },
     "recap": {
-        "eyebrow": "Weekly recap",
         "range": "{start} - {end}",
         "rangeYear": "{start} - {end}, {year}",
         "previous": "Previous week",
         "week": "Week",
         "next": "Next week",
-        "subtitle": "{games, plural, one {# game} other {# games}} in {hours, plural, =0 {} other {#h }}{minutes}m, {change, select, more {{diff} more than the week before} fewer {{diff} fewer than the week before} same {as many as the week before} other {none the week before}}.",
         "empty": {
             "title": "No games this week",
             "body": "No games this week. Try another one from the picker above."
         },
         "heroOfWeek": "Hero of the week",
-        "thisWeek": "This week",
         "winStreak": "Win streak",
         "streakDays": "{from} to {to}",
         "careerWinRate": "Career win rate",
