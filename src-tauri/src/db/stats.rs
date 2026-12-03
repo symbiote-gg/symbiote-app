@@ -149,17 +149,13 @@ pub async fn profile_score(
     Ok(profile_score::compute(&players, heroes, session_start))
 }
 
-/// The owner's games in the scope's modes in the four weeks up to `now` against the
-/// four before, ranked among their own games.
-pub async fn recent_form(
-    pool: &SqlitePool,
-    scope: ScoreScope,
-    now: DateTime<Utc>,
-) -> sqlx::Result<RecentForm> {
+/// The owner's games in the scope's modes in the four weeks up to their last game
+/// against the four before, ranked among their own games.
+pub async fn recent_form(pool: &SqlitePool, scope: ScoreScope) -> sqlx::Result<RecentForm> {
     let mut conn = pool.acquire().await?;
     let players = scored_players(&mut conn, Scope::of(scope)).await?;
 
-    Ok(crate::recent_form::compute(&players, now))
+    Ok(crate::recent_form::compute(&players))
 }
 
 /// The owner's games ended since `session_start`, by hero and one by one, beside
@@ -1016,7 +1012,7 @@ mod tests {
             (ScoreScope::QuickMatch, 3),
         ] {
             let score = profile_score(&pool, scope, now).await.unwrap();
-            let form = recent_form(&pool, scope, now).await.unwrap();
+            let form = recent_form(&pool, scope).await.unwrap();
             let party: i64 = party_sizes(&pool, scope)
                 .await
                 .unwrap()

@@ -61,7 +61,7 @@ pub async fn get_profile_score(
 /// Compares the owner's last four weeks in the scope's modes with the four before.
 #[tauri::command]
 pub async fn get_recent_form(pool: State<'_, SqlitePool>, scope: ScoreScope) -> Result<RecentForm> {
-    Ok(crate::db::stats::recent_form(&pool, scope, chrono::Utc::now()).await?)
+    Ok(crate::db::stats::recent_form(&pool, scope).await?)
 }
 
 /// Sums up the owner's games ended since the app was opened.

@@ -47,7 +47,7 @@ export function RecentForm({ scope }: RecentFormProps) {
                 size="sm"
                 icon={Hexagon}
                 title={t("title")}
-                subtitle={data && t("subtitle", { weeks })}
+                subtitle={t("subtitle")}
                 action={
                     <Select
                         icon={<Swords />}
@@ -71,7 +71,10 @@ export function RecentForm({ scope }: RecentFormProps) {
                 </EmptyState>
             ) : (
                 <div className={styles.body}>
-                    <Radar axes={form && rated ? form.axes : null} />
+                    <Radar
+                        axes={form && rated ? form.axes : null}
+                        weeks={weeks}
+                    />
                 </div>
             )}
         </Card>

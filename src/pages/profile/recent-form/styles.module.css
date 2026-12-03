@@ -8,9 +8,25 @@
     @apply px-gutter pb-6;
 }
 
+.legend {
+    @apply mt-4 justify-center;
+}
+
+.recentSwatch {
+    @apply bg-accent;
+}
+
+.previousSwatch {
+    @apply bg-fg-muted;
+}
+
+/* Fixed room for the labels around the plot, as they don't scale with it. */
 .chart {
-    @apply relative mx-auto w-full max-w-xl;
-    aspect-ratio: 5 / 4;
+    @apply mx-auto w-full max-w-md px-24 py-14;
+}
+
+.area {
+    @apply relative w-full;
 }
 
 .plot {
@@ -51,11 +67,44 @@
 }
 
 .label {
-    @apply absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 text-center;
+    @apply absolute flex flex-col gap-1;
+}
+
+.top {
+    @apply -mt-3 -translate-x-1/2 -translate-y-full items-center text-center;
+}
+
+.bottom {
+    @apply mt-3 -translate-x-1/2 items-center text-center;
+}
+
+.right {
+    @apply ml-3 -translate-y-1/2 items-start text-left;
+}
+
+.left {
+    @apply -ml-3 -translate-x-full -translate-y-1/2 items-end text-right;
 }
 
 .figures {
     @apply flex items-baseline gap-2;
+}
+
+/* Above and below the chart the delta sits in a side column matched by an empty
+   one, so the value centres under the axis name. */
+.top .figures,
+.bottom .figures {
+    @apply grid grid-cols-[1fr_auto_1fr];
+}
+
+.top .value,
+.bottom .value {
+    @apply col-start-2;
+}
+
+.top .delta,
+.bottom .delta {
+    @apply justify-self-start;
 }
 
 .label .value {

@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import { useFormatter, useTranslations } from "use-intl";
 
 import type { FormAxis, FormAxisRow } from "@/api/stats";
-import { Eyebrow, Skeleton, Typography } from "@/ui";
+import { Eyebrow, Legend, type LegendItem, Skeleton, Typography } from "@/ui";
 
 import styles from "./styles.module.css";
 
@@ -17,26 +17,27 @@ const AXES: FormAxis[] = [
     "camps",
 ];
 
-const VIEW_WIDTH = 400;
-const VIEW_HEIGHT = 320;
 const RADIUS = 95;
 const RINGS = [25, 50, 75, 100];
 const USUAL = 50;
 
-// The side labels sit further out, as they're wider than they're tall.
-const LABEL_RADIUS = 128;
-const SIDE_LABEL_RADIUS = 152;
-
 const angle = (index: number) => (index / AXES.length) * 2 * Math.PI;
 
-function point(index: number, value: number, radius = RADIUS) {
-    const r = (radius * value) / 100;
+function point(index: number, value: number) {
+    const r = (RADIUS * value) / 100;
 
     return {
         x: r * Math.sin(angle(index)),
         y: -r * Math.cos(angle(index)),
     };
 }
+
+// The view box hugs the outer ring; the labels get their room from the chart's padding.
+const HALF_WIDTH = Math.max(
+    ...AXES.map((_, index) => Math.abs(point(index, 100).x)),
+);
+const VIEW_BOX = `${-HALF_WIDTH} ${-RADIUS} ${2 * HALF_WIDTH} ${2 * RADIUS}`;
+const AREA_STYLE: CSSProperties = { aspectRatio: `${HALF_WIDTH} / ${RADIUS}` };
 
 // An unrated axis is left out rather than drawn at 0, which would read as a bad game.
 function polygon(values: (number | null)[]) {
@@ -50,14 +51,22 @@ function polygon(values: (number | null)[]) {
         .join(" ");
 }
 
+type Side = "top" | "right" | "bottom" | "left";
+
+function side(index: number): Side {
+    if (index === 0) return "top";
+    if (index === AXES.length / 2) return "bottom";
+    return index < AXES.length / 2 ? "right" : "left";
+}
+
+// Labels are anchored at their axis's tip by the edge facing the chart, so long
+// names and deltas grow outwards.
 function labelStyle(index: number): CSSProperties {
-    const vertical = index % (AXES.length / 2) === 0;
-    const radius = vertical ? LABEL_RADIUS : SIDE_LABEL_RADIUS;
-    const { x, y } = point(index, 100, radius);
+    const { x, y } = point(index, 100);
 
     return {
-        left: `${((x + VIEW_WIDTH / 2) / VIEW_WIDTH) * 100}%`,
-        top: `${((y + VIEW_HEIGHT / 2) / VIEW_HEIGHT) * 100}%`,
+        left: `${((x + HALF_WIDTH) / (2 * HALF_WIDTH)) * 100}%`,
+        top: `${((y + RADIUS) / (2 * RADIUS)) * 100}%`,
     };
 }
 
@@ -72,9 +81,10 @@ function deltaTone(delta: number) {
 export interface RadarProps {
     /** Null while loading. */
     axes: FormAxisRow[] | null;
+    weeks: number;
 }
 
-export function Radar({ axes }: RadarProps) {
+export function Radar({ axes, weeks }: RadarProps) {
     const t = useTranslations("profile.recentForm");
     const format = useFormatter();
 
@@ -83,106 +93,132 @@ export function Radar({ axes }: RadarProps) {
     const previous = rows.map((row) => row?.previous ?? null);
     const hasPrevious = rows.some((row) => row && row.previous !== null);
 
-    return (
-        <div className={styles.chart}>
-            <svg
-                className={styles.plot}
-                viewBox={`${-VIEW_WIDTH / 2} ${-VIEW_HEIGHT / 2} ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
-                aria-hidden
-            >
-                {RINGS.map((ring) => (
-                    <polygon
-                        key={ring}
-                        className={classNames(styles.ring, {
-                            [styles.usual]: ring === USUAL,
-                        })}
-                        points={polygon(AXES.map(() => ring))}
-                    />
-                ))}
-                {AXES.map((axis, index) => {
-                    const { x, y } = point(index, 100);
-                    return (
-                        <line
-                            key={axis}
-                            className={styles.spoke}
-                            x1={0}
-                            y1={0}
-                            x2={x}
-                            y2={y}
-                        />
-                    );
-                })}
-                {hasPrevious && (
-                    <polygon
-                        className={styles.previous}
-                        points={polygon(previous)}
-                    />
-                )}
-                {axes && (
-                    <>
-                        <polygon
-                            className={styles.recent}
-                            points={polygon(recent)}
-                        />
-                        {rows.map((row, index) => {
-                            if (row?.recent == null) return null;
+    const legend: LegendItem[] = [
+        {
+            key: "recent",
+            label: t("legend.recent", { weeks }),
+            swatch: styles.recentSwatch,
+        },
+    ];
+    if (hasPrevious) {
+        legend.push({
+            key: "previous",
+            label: t("legend.previous", { weeks }),
+            swatch: styles.previousSwatch,
+        });
+    }
 
-                            const { x, y } = point(index, row.recent);
+    return (
+        <>
+            <div className={styles.chart}>
+                <div className={styles.area} style={AREA_STYLE}>
+                    <svg className={styles.plot} viewBox={VIEW_BOX} aria-hidden>
+                        {RINGS.map((ring) => (
+                            <polygon
+                                key={ring}
+                                className={classNames(styles.ring, {
+                                    [styles.usual]: ring === USUAL,
+                                })}
+                                points={polygon(AXES.map(() => ring))}
+                            />
+                        ))}
+                        {AXES.map((axis, index) => {
+                            const { x, y } = point(index, 100);
                             return (
-                                <circle
-                                    key={row.axis}
-                                    className={styles.dot}
-                                    cx={x}
-                                    cy={y}
-                                    r={3.5}
+                                <line
+                                    key={axis}
+                                    className={styles.spoke}
+                                    x1={0}
+                                    y1={0}
+                                    x2={x}
+                                    y2={y}
                                 />
                             );
                         })}
-                    </>
-                )}
-            </svg>
-            {AXES.map((axis, index) => {
-                const row = rows[index];
-                const delta =
-                    row?.recent != null && row.previous !== null
-                        ? row.recent - row.previous
-                        : null;
+                        {hasPrevious && (
+                            <polygon
+                                className={styles.previous}
+                                points={polygon(previous)}
+                            />
+                        )}
+                        {axes && (
+                            <>
+                                <polygon
+                                    className={styles.recent}
+                                    points={polygon(recent)}
+                                />
+                                {rows.map((row, index) => {
+                                    if (row?.recent == null) return null;
 
-                return (
-                    <div
-                        key={axis}
-                        className={styles.label}
-                        style={labelStyle(index)}
-                    >
-                        <Eyebrow noWrap>{t(`axes.${axis}`)}</Eyebrow>
-                        <div className={styles.figures}>
-                            <Typography
-                                as="span"
-                                display
-                                className={styles.value}
-                            >
-                                {!axes ? (
-                                    <Skeleton className={styles.valueBar} />
-                                ) : (
-                                    (row?.recent ?? t("noValue"))
+                                    const { x, y } = point(index, row.recent);
+                                    return (
+                                        <circle
+                                            key={row.axis}
+                                            className={styles.dot}
+                                            cx={x}
+                                            cy={y}
+                                            r={3.5}
+                                        />
+                                    );
+                                })}
+                            </>
+                        )}
+                    </svg>
+                    {AXES.map((axis, index) => {
+                        const row = rows[index];
+                        const delta =
+                            row?.recent != null && row.previous !== null
+                                ? row.recent - row.previous
+                                : null;
+
+                        return (
+                            <div
+                                key={axis}
+                                className={classNames(
+                                    styles.label,
+                                    styles[side(index)],
                                 )}
-                            </Typography>
-                            {delta !== null && (
-                                <Typography
-                                    as="span"
-                                    size="sm"
-                                    mono
-                                    className={deltaTone(delta)}
-                                >
-                                    {format.number(delta, {
-                                        signDisplay: "exceptZero",
-                                    })}
-                                </Typography>
-                            )}
-                        </div>
-                    </div>
-                );
-            })}
-        </div>
+                                style={labelStyle(index)}
+                            >
+                                <Eyebrow noWrap>{t(`axes.${axis}`)}</Eyebrow>
+                                <div className={styles.figures}>
+                                    <Typography
+                                        as="span"
+                                        display
+                                        className={styles.value}
+                                    >
+                                        {!axes ? (
+                                            <Skeleton
+                                                className={styles.valueBar}
+                                            />
+                                        ) : (
+                                            (row?.recent ?? t("noValue"))
+                                        )}
+                                    </Typography>
+                                    {delta !== null && (
+                                        <Typography
+                                            as="span"
+                                            size="sm"
+                                            mono
+                                            className={classNames(
+                                                styles.delta,
+                                                deltaTone(delta),
+                                            )}
+                                        >
+                                            {format.number(delta, {
+                                                signDisplay: "exceptZero",
+                                            })}
+                                        </Typography>
+                                    )}
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+            </div>
+            {axes && (
+                <Legend size="xs" className={styles.legend} items={legend} />
+            )}
+        </>
     );
 }

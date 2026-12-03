@@ -168,7 +168,11 @@
         },
         "recentForm": {
             "title": "Recent form",
-            "subtitle": "How your last {weeks} weeks compare with the {weeks} weeks before. 50 is your usual game.",
+            "subtitle": "How your form changes over time. 50 is your usual game.",
+            "legend": {
+                "recent": "Your last {weeks} weeks of play",
+                "previous": "The {weeks} weeks before"
+            },
             "role": {
                 "label": "Role",
                 "all": "All roles",

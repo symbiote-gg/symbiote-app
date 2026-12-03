@@ -1,5 +1,5 @@
-//! The owner's last weeks against the weeks before, each part of their game ranked
-//! among their own games: 50 is their usual game.
+//! The owner's last weeks of play against the weeks before, each part of their game
+//! ranked among their own games: 50 is their usual game.
 
 use chrono::{DateTime, TimeDelta, Utc};
 
@@ -102,12 +102,12 @@ fn window(games: &[&ScoredGame]) -> (usize, [Option<u8>; AXES.len()]) {
     (games.len(), axes)
 }
 
-fn windows<'a>(games: impl Iterator<Item = &'a ScoredGame>, now: DateTime<Utc>) -> FormWindows {
-    let split = now - TimeDelta::days(WINDOW_DAYS);
+fn windows<'a>(games: impl Iterator<Item = &'a ScoredGame>, end: DateTime<Utc>) -> FormWindows {
+    let split = end - TimeDelta::days(WINDOW_DAYS);
     let start = split - TimeDelta::days(WINDOW_DAYS);
 
     let (recent, previous): (Vec<_>, Vec<_>) = games
-        .filter(|game| game.ended > start && game.ended <= now)
+        .filter(|game| game.ended > start && game.ended <= end)
         .partition(|game| game.ended > split);
 
     let (recent_games, recent) = window(&recent);
@@ -129,8 +129,11 @@ fn windows<'a>(games: impl Iterator<Item = &'a ScoredGame>, now: DateTime<Utc>) 
 }
 
 /// Ranks the owner's games in `players` among each other and averages the ones
-/// ended in the four weeks up to `now`, and the four before them.
-pub fn compute(players: &[PlayerGame], now: DateTime<Utc>) -> RecentForm {
+/// ended in the four weeks up to their last game, and the four before them.
+///
+/// The windows follow the last game rather than today, so a break from playing
+/// doesn't empty them.
+pub fn compute(players: &[PlayerGame]) -> RecentForm {
     let games: Vec<_> = players
         .chunk_by(|a, b| a.game_id == b.game_id)
         .map(|game| (game, game_totals(game)))
@@ -161,17 +164,23 @@ pub fn compute(players: &[PlayerGame], now: DateTime<Utc>) -> RecentForm {
         .map(|game| score_game(game, &baseline))
         .collect();
 
+    let end = scored
+        .iter()
+        .map(|game| game.ended)
+        .max()
+        .unwrap_or(DateTime::UNIX_EPOCH);
+
     let roles = HeroRole::ALL
         .into_iter()
         .map(|role| RoleForm {
             role,
-            form: windows(scored.iter().filter(|game| game.role == role), now),
+            form: windows(scored.iter().filter(|game| game.role == role), end),
         })
         .filter(|role| role.form.axes.iter().any(|row| row.recent.is_some()))
         .collect();
 
     RecentForm {
-        all: windows(scored.iter(), now),
+        all: windows(scored.iter(), end),
         roles,
         min_games: MIN_GAMES,
         min_baseline_games: MIN_OWN_GAMES,
@@ -234,11 +243,11 @@ mod tests {
             .flat_map(|id| game(id, id * 2, JAINA, 30_000))
             .collect();
 
-        let form = compute(&players, now());
+        let form = compute(&players);
         let hero_damage = axis(&form.all, FormAxis::HeroDamage);
         assert_eq!(hero_damage.recent, Some(50));
         assert_eq!(hero_damage.previous, Some(50));
-        assert_eq!(form.all.recent_games, 13);
+        assert_eq!(form.all.recent_games, 14);
     }
 
     #[test]
@@ -250,7 +259,7 @@ mod tests {
             .chain((61..=80).flat_map(|id| game(id, id, JAINA, 30_000 + id)))
             .collect();
 
-        let form = compute(&players, now());
+        let form = compute(&players);
         let hero_damage = axis(&form.all, FormAxis::HeroDamage);
         assert!(hero_damage.recent.unwrap() > 80);
         assert!(hero_damage.previous.unwrap() < 20);
@@ -268,7 +277,7 @@ mod tests {
             players.extend(recent);
         }
 
-        let form = compute(&players, now());
+        let form = compute(&players);
         let survival = axis(&form.all, FormAxis::Survival);
         assert!(survival.recent.unwrap() > 80);
     }
@@ -281,7 +290,7 @@ mod tests {
             .chain((13..=24).flat_map(|id| game(id, id - 12, MURADIN, 15_000)))
             .collect();
 
-        let form = compute(&players, now());
+        let form = compute(&players);
         assert_eq!(axis(&form.all, FormAxis::HeroDamage).recent, Some(50));
 
         let roles: Vec<_> = form.roles.iter().map(|role| role.role).collect();
@@ -298,9 +307,20 @@ mod tests {
             .chain((100..=110).flat_map(|id| game(id, id, JAINA, 30_000)))
             .collect();
 
-        let form = compute(&players, now());
+        let form = compute(&players);
         assert_eq!(form.all.recent_games, 2);
         assert_eq!(form.all.previous_games, 3);
+    }
+
+    #[test]
+    fn a_break_from_playing_keeps_the_form() {
+        let players: Vec<_> = (1..=20)
+            .flat_map(|id| game(id, id + 60, JAINA, 30_000))
+            .collect();
+
+        let form = compute(&players);
+        assert_eq!(form.all.recent_games, 20);
+        assert_eq!(axis(&form.all, FormAxis::HeroDamage).recent, Some(50));
     }
 
     #[test]
@@ -310,7 +330,7 @@ mod tests {
             .chain((40..=43).flat_map(|id| game(id, id, JAINA, 30_000)))
             .collect();
 
-        let form = compute(&players, now());
+        let form = compute(&players);
         assert_eq!(form.all.previous_games, 4);
         assert!(form.all.axes.iter().all(|row| row.previous.is_none()));
         assert!(form.all.axes.iter().all(|row| row.recent.is_some()));
@@ -327,7 +347,7 @@ mod tests {
             }
         }
 
-        let form = compute(&players, now());
+        let form = compute(&players);
         assert_eq!(form.all.recent_games, 20);
         assert_eq!(axis(&form.all, FormAxis::Camps).recent, None);
         assert!(axis(&form.all, FormAxis::HeroDamage).recent.is_some());
@@ -340,7 +360,7 @@ mod tests {
             .chain((21..=28).flat_map(|id| game(id, id - 20, MURADIN, 15_000)))
             .collect();
 
-        let form = compute(&players, now());
+        let form = compute(&players);
         assert_eq!(form.all.recent_games, 8);
         assert!(form.all.axes.iter().all(|row| row.recent.is_none()));
         assert!(form.roles.is_empty());
@@ -355,7 +375,7 @@ mod tests {
             player.merc_captures = Some(0);
         }
 
-        let form = compute(&players, now());
+        let form = compute(&players);
         assert_eq!(axis(&form.all, FormAxis::Camps).recent, None);
     }
 }
