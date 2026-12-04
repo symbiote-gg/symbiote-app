@@ -10,6 +10,9 @@ and this project adheres to
 
 ### Added
 
+- Add a match shape card to the replay page, with a radar chart of where you
+  ranked in the lobby and a breakdown of your stats against the lobby best.
+- Add a sharable match card to the replay page header, to copy or save as a PNG.
 - Add a recent form card to the hero page, comparing the last weeks of games on
   the hero with the weeks before.
 - Add a legend and an animation to the recent form chart.
