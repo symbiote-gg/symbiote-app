@@ -1,0 +1,16 @@
+@reference "@/index.css";
+
+/* The translate only centres it, it never animates. */
+.flame {
+    @apply pointer-events-none absolute bottom-[25%] left-1/2 -z-10 h-[180%] w-[120%] -translate-x-1/2 overflow-visible;
+}
+
+.outer {
+    @apply fill-accent;
+    opacity: 0.7;
+}
+
+.core {
+    opacity: 0.6;
+    fill: color-mix(in oklab, var(--color-accent), white 60%);
+}

@@ -10,6 +10,7 @@ export * from "./career-tiles";
 export * from "./coming-soon";
 export * from "./date-filter";
 export * from "./filter-bar";
+export * from "./flame";
 export * from "./game-icon";
 export * from "./game-text";
 export * from "./hero-filter";

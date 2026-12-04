@@ -123,3 +123,11 @@
 .drop {
     @apply text-loss;
 }
+
+/* Dark halo keeps the digits legible over the flame behind them. */
+.label .value.maxed {
+    @apply relative isolate text-accent;
+    text-shadow:
+        0 0 4px rgb(0 0 0 / 0.8),
+        0 1px 2px rgb(0 0 0 / 0.9);
+}

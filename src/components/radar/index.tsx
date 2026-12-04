@@ -13,6 +13,7 @@ import {
     Typography,
 } from "@/ui";
 import { EASE_SETTLE_CURVE, TRAVEL_MS, reducedMotion } from "@/utils/motion";
+import { Flame } from "../flame";
 
 import styles from "./styles.module.css";
 
@@ -282,6 +283,7 @@ export function Radar({ axes, legend }: RadarProps) {
                     </svg>
                     {AXES.map((axis, index) => {
                         const row = rows[index];
+                        const maxed = row?.recent === 100;
                         const delta =
                             row?.recent != null && row.previous !== null
                                 ? row.recent - row.previous
@@ -314,8 +316,11 @@ export function Radar({ axes, legend }: RadarProps) {
                                     <Typography
                                         as="span"
                                         display
-                                        className={styles.value}
+                                        className={classNames(styles.value, {
+                                            [styles.maxed]: maxed,
+                                        })}
                                     >
+                                        {maxed && <Flame />}
                                         {!axes ? (
                                             <Skeleton
                                                 className={styles.valueBar}
