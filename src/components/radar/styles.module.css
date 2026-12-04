@@ -124,9 +124,14 @@
     @apply text-loss;
 }
 
-/* Dark halo keeps the digits legible over the flame behind them. */
 .label .value.maxed {
-    @apply relative isolate text-accent;
+    @apply text-accent;
+}
+
+/* Dark halo keeps the digits legible over the flame behind them. Flame only:
+   the match card export draws the shadow displaced. */
+.label .value.flamed {
+    @apply relative isolate;
     text-shadow:
         0 0 4px rgb(0 0 0 / 0.8),
         0 1px 2px rgb(0 0 0 / 0.9);

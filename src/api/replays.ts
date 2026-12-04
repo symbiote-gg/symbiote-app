@@ -556,6 +556,10 @@ export const getStandouts = (id: number) =>
 
 export const watchReplay = (id: number) => invoke<void>("watch_replay", { id });
 
+/** Resolves to whether the user picked a place to save it. */
+export const savePng = (png: Uint8Array, fileName: string) =>
+    invoke<boolean>("save_png", png, { headers: { "file-name": fileName } });
+
 export const markReplayAsSeen = (id: number) =>
     invoke<void>("mark_replay_as_seen", { id });
 

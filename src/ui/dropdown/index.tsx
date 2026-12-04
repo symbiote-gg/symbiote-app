@@ -2,13 +2,14 @@ import classNames from "classnames";
 import type { ReactNode } from "react";
 
 import { useDismiss } from "@/hooks/useDismiss";
-import { Popover } from "../popover";
+import { Popover, type PopoverPlacement } from "../popover";
 
 import styles from "./styles.module.css";
 
 export interface DropdownProps {
     open: boolean;
     anchor: HTMLElement | null;
+    placement?: Extract<PopoverPlacement, "bottom-start" | "bottom-end">;
     id?: string;
     role?: string;
     "aria-label"?: string;
@@ -20,6 +21,7 @@ export interface DropdownProps {
 export function Dropdown({
     open,
     anchor,
+    placement = "bottom-start",
     id,
     role = "dialog",
     "aria-label": ariaLabel,
@@ -34,7 +36,7 @@ export function Dropdown({
     return (
         <Popover
             anchor={anchor}
-            placement="bottom-start"
+            placement={placement}
             bare
             id={id}
             role={role}

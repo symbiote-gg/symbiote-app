@@ -167,6 +167,14 @@
     );
 }
 
+/* Tailwind only emits its keyframes for classes it finds in markup, and every
+   `animate-spin` here sits in an `@apply` of a CSS module, so they'd be missing. */
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 /* Out of focus in a chart or map. */
 @utility dimmed {
     opacity: 35%;

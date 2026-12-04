@@ -193,6 +193,9 @@ importers:
       '@tauri-apps/plugin-opener':
         specifier: ^2.7.3
         version: 2.7.3
+      '@zumer/snapdom':
+        specifier: ^3.8.3
+        version: 3.8.3
       classnames:
         specifier: ^2.5.1
         version: 2.5.1
@@ -1049,6 +1052,9 @@ packages:
         optional: true
       oxc-transform-react:
         optional: true
+
+  '@zumer/snapdom@3.8.3':
+    resolution: {integrity: sha512-WW/T0i3S2pYqjzLOsBrOO/lTaHGS/EEu1DQyC+XCWpR+N7sBxlOmWLwy35GAuH29UA37GC1nv7kOgvrKLe8bJg==}
 
   ajv@8.20.0:
     resolution: {integrity: sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA==}
@@ -2323,6 +2329,8 @@ snapshots:
     optionalDependencies:
       '@rolldown/plugin-babel': 0.3.1(@babel/core@7.29.7)(rolldown@1.2.19)(vite@8.3.8(@types/node@26.6.5)(jiti@2.7.0)(yaml@2.9.1))
       babel-plugin-react-compiler: 1.0.0
+
+  '@zumer/snapdom@3.8.3': {}
 
   ajv@8.20.0:
     dependencies:

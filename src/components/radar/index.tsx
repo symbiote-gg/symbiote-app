@@ -201,9 +201,11 @@ export interface RadarProps {
     axes: FormAxisRow[] | null;
     /** Left out, a single shape goes without one. */
     legend?: RadarLegend;
+    /** Off where the chart is captured still, as the flame only reads animated. */
+    flame?: boolean;
 }
 
-export function Radar({ axes, legend }: RadarProps) {
+export function Radar({ axes, legend, flame = true }: RadarProps) {
     const t = useTranslations("radar");
     const format = useFormatter();
 
@@ -318,9 +320,10 @@ export function Radar({ axes, legend }: RadarProps) {
                                         display
                                         className={classNames(styles.value, {
                                             [styles.maxed]: maxed,
+                                            [styles.flamed]: maxed && flame,
                                         })}
                                     >
-                                        {maxed && <Flame />}
+                                        {maxed && flame && <Flame />}
                                         {!axes ? (
                                             <Skeleton
                                                 className={styles.valueBar}

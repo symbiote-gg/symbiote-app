@@ -13,6 +13,9 @@ export const PORTRAIT_VARIANTS = {
 // The art's drawn size in each box, after the badge's or frame's inset.
 export const AWARD_VARIANTS = {
     pill: 20,
+    // The match card pill: 16px inset, exported at 4/3. Reuses the 40px file,
+    // as a downscale stays sharp.
+    pillExport: 40,
     md: { badge: 40, mvp: 36 },
     lg: { badge: 44, mvp: 40 },
 } as const;

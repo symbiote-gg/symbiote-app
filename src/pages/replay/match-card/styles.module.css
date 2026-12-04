@@ -1,0 +1,249 @@
+@reference "@/index.css";
+
+/* Fixed px size: the PNG comes out the same whatever the window. */
+.root {
+    --tone: var(--color-fg-muted);
+    @apply relative flex flex-col overflow-hidden bg-bg text-fg;
+    width: 1200px;
+    height: 675px;
+}
+
+.win {
+    --tone: var(--color-win);
+}
+
+.loss {
+    --tone: var(--color-loss);
+}
+
+.art {
+    @apply absolute inset-0 size-full object-cover object-top;
+}
+
+.shade {
+    @apply absolute inset-0;
+    background:
+        linear-gradient(
+            to top,
+            color-mix(in oklab, var(--color-bg) 92%, transparent) 0%,
+            color-mix(in oklab, var(--color-bg) 45%, transparent) 55%,
+            color-mix(in oklab, var(--color-bg) 20%, transparent) 100%
+        ),
+        linear-gradient(
+            to right,
+            color-mix(in oklab, var(--color-bg) 85%, transparent),
+            color-mix(in oklab, var(--color-bg) 40%, transparent) 50%,
+            transparent 75%
+        );
+}
+
+/* Cool light pooled on the right, under the lattice, as on the in-game MVP
+   screen. */
+.haze {
+    @apply absolute inset-0;
+    background:
+        radial-gradient(
+            ellipse 35% 45% at 80% 35%,
+            color-mix(in oklab, var(--color-primary) 22%, transparent),
+            transparent
+        ),
+        radial-gradient(
+            ellipse 30% 40% at 60% 85%,
+            color-mix(in oklab, var(--color-team-blue) 16%, transparent),
+            transparent
+        );
+}
+
+/* Fades in from the left and out towards the footer. */
+.lattice {
+    @apply absolute inset-0 size-full text-fg/10;
+    mask-image:
+        linear-gradient(to right, black 10%, transparent 65%),
+        linear-gradient(to bottom, black 40%, transparent 90%);
+    mask-composite: intersect;
+}
+
+.glow {
+    @apply absolute inset-0;
+    background: radial-gradient(
+        ellipse 50% 60% at 0% 0%,
+        color-mix(in oklab, var(--tone) 22%, transparent),
+        transparent
+    );
+}
+
+.content {
+    @apply relative flex flex-1 items-center gap-10 px-12 py-8;
+}
+
+.main {
+    @apply flex min-w-0 flex-1 flex-col gap-7;
+}
+
+.chips {
+    @apply -mb-3 flex items-center gap-2;
+}
+
+.identity {
+    @apply flex items-center gap-5;
+}
+
+/* Close to the art's 92px, so the 4/3 export doesn't blur it much. Not
+   rounded-full: its infinite radius doesn't survive the PNG export. */
+.portrait {
+    @apply inline-flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-[50%] border-3 bg-surface-2 text-3xl font-semibold text-fg-muted uppercase;
+    border-color: color-mix(in oklab, var(--tone) 70%, transparent);
+}
+
+.portraitImage {
+    @apply size-full object-cover;
+}
+
+.names {
+    @apply flex min-w-0 flex-col;
+}
+
+.names .player {
+    @apply truncate text-7xl leading-none font-bold tracking-wide;
+}
+
+.names .hero {
+    @apply mt-1 text-3xl leading-none tracking-wider;
+    color: var(--tone);
+}
+
+.kad {
+    @apply flex gap-12;
+}
+
+.kadStat {
+    @apply gap-2;
+}
+
+.kad .kadStat .big {
+    @apply font-display text-6xl font-bold;
+}
+
+.best {
+    @apply flex flex-col gap-4;
+}
+
+.bestLine {
+    @apply flex items-center gap-4;
+}
+
+.bestLine .share {
+    @apply w-32 text-5xl leading-none font-bold;
+}
+
+.bestLabel {
+    @apply flex flex-col gap-1;
+}
+
+.best .bestTitle {
+    @apply flex items-center gap-1.5 text-mvp;
+}
+
+.bestTitle svg {
+    @apply size-3.5;
+}
+
+.bestLabel .shareLabel {
+    @apply text-xl leading-none tracking-wide text-primary-text;
+}
+
+.talents {
+    @apply flex gap-3;
+}
+
+.talent {
+    @apply flex flex-col items-center gap-1.5;
+}
+
+/* Bordered, not GameIcon's ring: the export misplaces box-shadow rings. */
+.talent .talentIcon,
+.talentEmpty {
+    @apply size-12 rounded-md border-2 border-fg-muted/60;
+}
+
+.talentEmpty {
+    @apply border-dashed border-line;
+}
+
+/* Ally kills left, enemy kills right, the title between. */
+.score {
+    @apply grid grid-cols-[1fr_auto_1fr] items-center gap-4 rounded-xl border border-line bg-scrim px-5 py-3;
+    grid-template-areas: "ally title enemy";
+}
+
+.team {
+    @apply flex items-center gap-3;
+}
+
+.team.ally {
+    grid-area: ally;
+}
+
+.team.enemy {
+    @apply flex-row-reverse text-right;
+    grid-area: enemy;
+}
+
+.team .teamKills {
+    @apply text-4xl leading-none font-bold text-side;
+}
+
+.teamText {
+    @apply flex flex-col;
+}
+
+.teamText .teamName {
+    @apply text-side;
+}
+
+.score .versus {
+    @apply text-lg leading-none tracking-widest;
+    grid-area: title;
+}
+
+.side {
+    @apply flex w-[400px] shrink-0 flex-col gap-4;
+}
+
+/* Room for the radar's own label padding, so side labels clear the edges. */
+.shape {
+    @apply rounded-xl border border-line bg-scrim px-4 py-5;
+}
+
+.footer {
+    @apply relative flex items-center justify-between border-t-2 border-primary bg-bg/90 px-12;
+    height: 84px;
+}
+
+.facts {
+    @apply flex items-center;
+}
+
+.facts .fact {
+    @apply px-4;
+}
+
+.facts .fact:first-child {
+    @apply pl-0 font-semibold text-fg;
+}
+
+.facts .fact + .fact {
+    @apply border-l border-line;
+}
+
+.brand {
+    @apply flex items-center gap-3;
+}
+
+.logo {
+    @apply size-7;
+}
+
+.wordmark {
+    @apply h-3.5 w-auto;
+}

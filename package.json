@@ -27,6 +27,7 @@
         "@tauri-apps/api": "^2.12.5",
         "@tauri-apps/plugin-clipboard-manager": "^2.5.0",
         "@tauri-apps/plugin-opener": "^2.7.3",
+        "@zumer/snapdom": "^3.8.3",
         "classnames": "^2.5.1",
         "dayjs": "^1.11.23",
         "lucide-react": "^1.80.0",

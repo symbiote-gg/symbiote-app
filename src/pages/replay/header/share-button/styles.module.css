@@ -1,0 +1,31 @@
+@reference "@/index.css";
+
+.spinner {
+    @apply animate-spin;
+}
+
+.popover {
+    @apply w-96 gap-3 p-4;
+}
+
+.heading {
+    @apply flex flex-col gap-1;
+}
+
+.frame {
+    @apply relative;
+}
+
+.preview {
+    @apply block w-full rounded-md border border-line;
+}
+
+.buttons {
+    @apply absolute right-2 bottom-2 flex gap-2;
+}
+
+/* Mounted out of view while the card is captured. */
+.stage {
+    @apply pointer-events-none fixed top-0;
+    left: -10000px;
+}

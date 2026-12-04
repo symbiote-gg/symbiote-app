@@ -9,6 +9,15 @@
     @apply -my-0.5 size-5 rounded-none;
 }
 
+/* Keeps the icon clear of the borders, at the other chips' height. */
+.inset {
+    @apply pl-1;
+}
+
+.inset .icon {
+    @apply my-0 size-4;
+}
+
 .iconOnlyWhenNarrow {
     @apply @max-6xl:gap-0 @max-6xl:pr-0.5;
 }

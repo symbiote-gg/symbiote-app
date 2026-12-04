@@ -528,6 +528,23 @@
     "replay": {
         "replays": "Replays",
         "showInFolder": "Show in folder",
+        "matchCard": {
+            "share": "Share",
+            "building": "Building card",
+            "copy": "Copy",
+            "copied": "Copied",
+            "title": "Match card",
+            "hint": "Copy it and share anywhere, or save it.",
+            "copyFailed": "Couldn't copy it to the clipboard. Save it as a PNG instead.",
+            "buildFailed": "Couldn't build the card.",
+            "saveFailed": "Couldn't save the PNG.",
+            "preview": "Match card preview",
+            "save": "Save",
+            "bestInGame": "Best in game",
+            "versus": "VS",
+            "level": "Level {level}",
+            "axis": "{axis, select, heroDamage {Hero damage} siegeDamage {Siege damage} healing {Healing} other {XP contribution}}"
+        },
         "watchInGame": "Watch in game",
         "watchInGameDescription": "Opens the replay in Heroes of the Storm. The game only plays replays from the current patch.",
         "eventsExpired": "Older than your timeline retention - the timeline and team levels are no longer kept",

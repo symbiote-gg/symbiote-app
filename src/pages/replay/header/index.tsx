@@ -16,6 +16,7 @@ import { formatDuration, usePlayedOn } from "@/utils/dates";
 import { MODE_ICONS } from "@/utils/mode-icons";
 import { matchResult } from "@/utils/result";
 import { FlowChip } from "./flow-chip";
+import { ShareButton } from "./share-button";
 
 import styles from "./styles.module.css";
 
@@ -167,6 +168,15 @@ export function Header({ replay, owner, allyTeam }: HeaderProps) {
                                         {t("replay.showInFolder")}
                                     </span>
                                 </Button>
+                            )}
+                            {owner && (
+                                <ShareButton
+                                    key={replay.id}
+                                    replay={replay}
+                                    owner={owner}
+                                    className={styles.tool}
+                                    labelClassName={styles.toolLabel}
+                                />
                             )}
                         </div>
                     </div>

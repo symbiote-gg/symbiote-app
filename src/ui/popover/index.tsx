@@ -17,7 +17,13 @@ const GAP = 8;
 const MARGIN = 8;
 
 export type PopoverPlacement =
-    "side" | "top" | "bottom" | "bottom-start" | "left" | "right";
+    | "side"
+    | "top"
+    | "bottom"
+    | "bottom-start"
+    | "bottom-end"
+    | "left"
+    | "right";
 export type PopoverAlign = "start" | "end";
 
 const stop = (e: PointerEvent<HTMLDivElement>) => e.stopPropagation();
