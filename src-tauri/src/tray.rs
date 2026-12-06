@@ -41,7 +41,7 @@ fn has_tray_host() -> bool {
 #[cfg(target_os = "linux")]
 fn has_tray_host() -> bool {
     use gtk::gio;
-    use gtk::glib::{ToVariant, VariantTy};
+    use gtk::glib::{prelude::*, VariantTy};
 
     let Ok(bus) = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE) else {
         return false;
@@ -206,7 +206,7 @@ pub fn show(app: &AppHandle) {
             .window()
             .and_then(|gdk_window| gdk_window.downcast::<gdkx11::X11Window>().ok())
             .map_or(gtk::gdk::ffi::GDK_CURRENT_TIME as u32, |x11_window| {
-                gdkx11::functions::x11_get_server_time(&x11_window)
+                gdkx11::x11_get_server_time(&x11_window)
             });
         gtk_window.present_with_time(time);
     });

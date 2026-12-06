@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import { dirname, join, posix } from "node:path";
-import { Parser } from "tar";
+import { list } from "tar";
 
 export const sha256 = (data) => createHash("sha256").update(data).digest("hex");
 
@@ -59,23 +59,15 @@ export async function writeJson(path, value) {
 // Matches on file name only: release archives nest files under CI runner paths.
 export async function untarJson(archive, names) {
     const files = new Map();
-    await new Promise((resolve, reject) => {
-        const parser = new Parser({
-            filter: (path) => names.includes(posix.basename(path)),
-            onReadEntry: (entry) => {
-                const chunks = [];
-                entry.on("data", (chunk) => chunks.push(chunk));
-                entry.on("end", () =>
-                    files.set(
-                        posix.basename(entry.path),
-                        Buffer.concat(chunks),
-                    ),
-                );
-            },
-        });
-        parser.on("end", resolve);
-        parser.on("error", reject);
-        parser.end(archive);
+
+    const onEntry = async (entry) => {
+        files.set(posix.basename(entry.path), await entry.text());
+    };
+
+    await list({
+        input: archive,
+        filter: (path) => names.includes(posix.basename(path)),
+        onEntry,
     });
 
     const absent = names.filter((name) => !files.has(name));
