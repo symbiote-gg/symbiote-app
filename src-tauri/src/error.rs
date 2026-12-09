@@ -24,6 +24,8 @@ pub enum Error {
     ReplaysFolderNotFound,
     #[error(transparent)]
     Opener(#[from] tauri_plugin_opener::Error),
+    #[error(transparent)]
+    Clipboard(#[from] tauri_plugin_clipboard_manager::Error),
 }
 
 /// Commands send errors to the frontend as their message.

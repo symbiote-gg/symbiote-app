@@ -1,15 +1,14 @@
-import { writeImage } from "@tauri-apps/plugin-clipboard-manager";
 import { snapdom } from "@zumer/snapdom";
 import { useEffect, useState } from "react";
 
-import { savePng } from "@/api/replays";
+import { copyPngToClipboard, savePng } from "@/api/replays";
 
 const COPIED_MS = 2000;
 // 1200x675 card out as 1600x900: sharp when opened full size, small enough to
 // build quickly.
 const WIDTH = 1600;
 
-export type MatchCardStatus = "idle" | "building" | "copied";
+export type MatchCardStatus = "idle" | "building" | "copying" | "copied";
 
 async function capture(node: HTMLElement) {
     await document.fonts.ready;
@@ -30,9 +29,9 @@ async function capture(node: HTMLElement) {
     return new Uint8Array(await blob.arrayBuffer());
 }
 
-async function copyPng(png: Uint8Array) {
+async function tryCopy(png: Uint8Array) {
     try {
-        await writeImage(png);
+        await copyPngToClipboard(png);
         return true;
     } catch (error) {
         console.error("copying the match card failed", error);
@@ -106,7 +105,10 @@ export function useMatchCard(fileName: string) {
     }, [previewUrl]);
 
     const copy = async () => {
-        if (png) finishCopy(await copyPng(png));
+        if (!png || status === "copying") return;
+
+        setStatus("copying");
+        finishCopy(await tryCopy(png));
     };
 
     // The card can't change while the page is open, so it is built once.

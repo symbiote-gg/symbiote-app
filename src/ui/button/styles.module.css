@@ -4,6 +4,10 @@
     @apply inline-flex shrink-0 cursor-pointer items-center rounded-lg font-semibold whitespace-nowrap transition focus-visible:outline-3 focus-visible:outline-primary-text disabled:cursor-not-allowed disabled:opacity-50;
 }
 
+.loading {
+    @apply cursor-progress;
+}
+
 .md {
     @apply gap-2 px-4.5 py-2.5 text-sm;
 }

@@ -1,8 +1,10 @@
 use std::path::Path;
 
 use sqlx::SqlitePool;
+use tauri::image::Image;
 use tauri::ipc::{InvokeBody, Request};
 use tauri::{AppHandle, State};
+use tauri_plugin_clipboard_manager::ClipboardExt;
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
@@ -131,6 +133,30 @@ pub async fn save_png(app: AppHandle, request: Request<'_>) -> Result<bool> {
 
     tokio::fs::write(path, bytes).await?;
     Ok(true)
+}
+
+/// Copies a PNG sent as the raw request body to the clipboard. Sent raw, not
+/// through the clipboard plugin's `writeImage`, whose JSON number array stalls the
+/// page.
+///
+/// # Errors
+///
+/// Fails if the body isn't raw PNG bytes or the clipboard can't be written.
+#[tauri::command]
+pub async fn copy_png(app: AppHandle, request: Request<'_>) -> Result<()> {
+    let InvokeBody::Raw(bytes) = request.body() else {
+        return Err(Error::InvalidArgument("expected the PNG bytes".into()));
+    };
+
+    let bytes = bytes.clone();
+
+    // Decoding the PNG and writing the clipboard both block.
+    tauri::async_runtime::spawn_blocking(move || {
+        let image = Image::from_bytes(&bytes)?;
+        app.clipboard().write_image(&image)?;
+        Ok::<_, Error>(())
+    })
+    .await?
 }
 
 #[tauri::command]

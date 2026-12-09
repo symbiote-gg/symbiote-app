@@ -3,8 +3,8 @@ use std::path::PathBuf;
 use commands::heroes::{get_hero_detail, get_hero_list, get_random_build};
 use commands::ingest::{get_ingest_progress, subscribe_ingest, unsubscribe_ingest};
 use commands::replays::{
-    count_replays, get_replay, get_standouts, list_replays, mark_replay_as_seen, save_png,
-    watch_replay,
+    copy_png, count_replays, get_replay, get_standouts, list_replays, mark_replay_as_seen,
+    save_png, watch_replay,
 };
 use commands::settings::{
     change_replays_folder, get_database_stats, get_replays_folder, get_settings,
@@ -148,6 +148,7 @@ pub fn run() {
             mark_replay_as_seen,
             watch_replay,
             save_png,
+            copy_png,
             count_replays,
             get_profile_career,
             get_profile_bests,

@@ -6,7 +6,6 @@
     "permissions": [
         "core:default",
         "opener:default",
-        "clipboard-manager:allow-write-text",
-        "clipboard-manager:allow-write-image"
+        "clipboard-manager:allow-write-text"
     ]
 }

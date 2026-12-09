@@ -55,6 +55,7 @@ export function ShareButton({
 
     const onSave = () => card.save();
 
+    const copying = card.status === "copying";
     const copied = card.status === "copied";
     const CopyIcon = copied ? Check : Copy;
 
@@ -118,8 +119,16 @@ export function ShareButton({
                                 <Download />
                                 {t("save")}
                             </Button>
-                            <Button size="sm" onClick={onCopy}>
-                                <CopyIcon />
+                            <Button
+                                size="sm"
+                                onClick={onCopy}
+                                loading={copying}
+                            >
+                                {copying ? (
+                                    <LoaderCircle className={styles.spinner} />
+                                ) : (
+                                    <CopyIcon />
+                                )}
                                 {copied ? t("copied") : t("copy")}
                             </Button>
                         </div>

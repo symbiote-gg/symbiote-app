@@ -560,6 +560,9 @@ export const watchReplay = (id: number) => invoke<void>("watch_replay", { id });
 export const savePng = (png: Uint8Array, fileName: string) =>
     invoke<boolean>("save_png", png, { headers: { "file-name": fileName } });
 
+export const copyPngToClipboard = (png: Uint8Array) =>
+    invoke<void>("copy_png", png);
+
 export const markReplayAsSeen = (id: number) =>
     invoke<void>("mark_replay_as_seen", { id });
 
