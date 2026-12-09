@@ -1,7 +1,7 @@
 import classNames from "classnames";
 import { Star } from "lucide-react";
 import type { Ref } from "react";
-import { useFormatter, useTranslations } from "use-intl";
+import { useTranslations } from "use-intl";
 
 import type { ReplayDetail, ReplayPlayerDetail } from "@/api/replays";
 import type { FormAxisRow } from "@/api/stats";
@@ -31,7 +31,6 @@ export interface MatchCardProps {
 export function MatchCard({ replay, owner, ref }: MatchCardProps) {
     const t = useTranslations();
     const { percent } = useFormatStat();
-    const format = useFormatter();
     const [artFailed, onArtError] = useImageFallback();
     const [portraitFailed, onPortraitError] = useImageFallback();
 
@@ -70,8 +69,6 @@ export function MatchCard({ replay, owner, ref }: MatchCardProps) {
         replay.mapName,
         t(`modes.${replay.mode}`),
         formatDuration(replay.duration),
-        // Absolute, as the card outlives "today".
-        format.dateTime(new Date(replay.timestamp), { dateStyle: "medium" }),
     ];
 
     return (
