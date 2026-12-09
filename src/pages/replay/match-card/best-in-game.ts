@@ -4,7 +4,7 @@ import type { FormAxis, ShapeAxisRow } from "@/api/stats";
 // A share of the lobby's total only reads for numbers that add up across players.
 const SUMMABLE: FormAxis[] = ["heroDamage", "siegeDamage", "healing", "xp"];
 
-const MAX_LINES = 2;
+const MAX_LINES = 3;
 
 export type BestLine = {
     axis: FormAxis;

@@ -128,12 +128,17 @@
     @apply flex flex-col gap-4;
 }
 
+/* Past two lines the extra ones open a second column, keeping the stack short. */
+.best.wide {
+    @apply grid grid-flow-col grid-rows-2 justify-start gap-x-10;
+}
+
 .bestLine {
     @apply flex items-center gap-4;
 }
 
 .bestLine .share {
-    @apply w-32 text-5xl leading-none font-bold;
+    @apply w-28 text-5xl leading-none font-bold;
 }
 
 .bestLabel {

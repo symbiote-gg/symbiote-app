@@ -151,7 +151,12 @@ export function MatchCard({ replay, owner, ref }: MatchCardProps) {
                     </dl>
 
                     {best.length > 0 && (
-                        <div className={styles.best}>
+                        <div
+                            className={classNames(
+                                styles.best,
+                                best.length > 2 && styles.wide,
+                            )}
+                        >
                             {best.map(({ axis, share }) => (
                                 <div key={axis} className={styles.bestLine}>
                                     <Typography
