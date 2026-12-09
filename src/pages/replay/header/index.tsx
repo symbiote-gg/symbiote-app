@@ -6,7 +6,13 @@ import { useTranslations } from "use-intl";
 import { Link } from "wouter";
 
 import type { HeroRole, ReplayDetail, ReplayPlayerDetail } from "@/api/replays";
-import { BackLink, HeroPortrait, Kad, ResultChip } from "@/components";
+import {
+    BackLink,
+    FlowChip,
+    HeroPortrait,
+    Kad,
+    ResultChip,
+} from "@/components";
 import { useFormatStat } from "@/hooks/useFormatStat";
 import { useImageFallback } from "@/hooks/useImageFallback";
 import { usePrefetchHero } from "@/hooks/usePrefetchHero";
@@ -15,7 +21,6 @@ import { Button, Chip, Stat, Tooltip, Typography, sideClasses } from "@/ui";
 import { formatDuration, usePlayedOn } from "@/utils/dates";
 import { MODE_ICONS } from "@/utils/mode-icons";
 import { matchResult } from "@/utils/result";
-import { FlowChip } from "./flow-chip";
 import { ShareButton } from "./share-button";
 
 import styles from "./styles.module.css";

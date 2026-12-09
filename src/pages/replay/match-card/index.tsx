@@ -6,7 +6,7 @@ import { useTranslations } from "use-intl";
 import type { ReplayDetail, ReplayPlayerDetail } from "@/api/replays";
 import type { FormAxisRow } from "@/api/stats";
 import { SymbioteLogo, SymbioteWordmark } from "@/assets";
-import { AwardPills, Radar, ResultChip } from "@/components";
+import { AwardPills, FlowChip, Radar, ResultChip } from "@/components";
 import { GameIcon } from "@/components/game-icon";
 import { useFormatStat } from "@/hooks/useFormatStat";
 import { useImageFallback } from "@/hooks/useImageFallback";
@@ -91,6 +91,12 @@ export function MatchCard({ replay, owner, ref }: MatchCardProps) {
                     <div className={styles.chips}>
                         {result !== "unknown" && (
                             <ResultChip win={replay.ownerWin} />
+                        )}
+                        {replay.flow && replay.ownerWin !== null && (
+                            <FlowChip
+                                flow={replay.flow}
+                                ownerWin={replay.ownerWin}
+                            />
                         )}
                         <AwardPills
                             awards={awards}
